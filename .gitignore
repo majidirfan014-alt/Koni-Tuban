@@ -1,1 +1,6 @@
 .vercel
+
+# Backup data atlet (berisi data pribadi: nama, tanggal lahir, hasil tes).
+# JANGAN pernah di-commit - repo ini bersifat publik.
+backup/
+*.patch

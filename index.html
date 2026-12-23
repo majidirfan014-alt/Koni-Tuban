@@ -690,60 +690,7 @@
                 <p id="dashCaborName" class="text-xl font-extrabold"></p>
             </div>
         </div>
-        <!-- Summary Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl card-shadow p-5">
-                <div class="flex items-center gap-3">
-                    <div class="bg-blue-100 text-blue-700 p-2.5 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
-                    <div><p class="text-xs text-gray-400 font-semibold">Total Atlet</p><p id="dashTotalAtlet" class="text-2xl font-extrabold text-gray-800">0</p></div>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl card-shadow p-5">
-                <div class="flex items-center gap-3">
-                    <div class="bg-emerald-100 text-emerald-700 p-2.5 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
-                    <div><p class="text-xs text-gray-400 font-semibold">Total Cabor</p><p id="dashTotalCabor" class="text-2xl font-extrabold text-gray-800">0</p></div>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl card-shadow p-5">
-                <div class="flex items-center gap-3">
-                    <div class="bg-indigo-100 text-indigo-700 p-2.5 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
-                    <div><p class="text-xs text-gray-400 font-semibold">Rata-rata Performa</p><p id="dashAvgPerforma" class="text-2xl font-extrabold text-gray-800">0%</p></div>
-                </div>
-            </div>
-            <div class="bg-white rounded-2xl card-shadow p-5">
-                <div class="flex items-center gap-3">
-                    <div class="bg-amber-100 text-amber-700 p-2.5 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
-                    <div><p class="text-xs text-gray-400 font-semibold">Kategori Dominan</p><p id="dashKategoriDominan" class="text-lg font-extrabold text-gray-800">-</p></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Filter Bar -->
-        <div class="bg-white rounded-2xl card-shadow p-5">
-            <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-                <div class="flex items-center gap-2">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                    <span class="text-sm font-semibold text-gray-700">Filter:</span>
-                </div>
-                <select id="dashFilterCabor" onchange="renderDashboard()" class="px-4 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 bg-white">
-                    <option value="">Semua Cabor</option>
-                </select>
-                <select id="dashFilterKelamin" onchange="renderDashboard()" class="px-4 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 bg-white">
-                    <option value="">Semua Kelamin</option>
-                    <option value="Laki-laki">Laki-laki</option>
-                    <option value="Perempuan">Perempuan</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- Kategori Distribution -->
-        <div class="bg-white rounded-2xl card-shadow p-5">
-            <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>
-                Distribusi Kategori Performa
-            </h3>
-            <div id="dashKategoriBar" class="space-y-3"></div>
-        </div>
+        <div id="dashMount"></div>
 
         <!-- Tabel Hasil -->
         <div class="bg-white rounded-2xl card-shadow p-6">
@@ -1409,29 +1356,29 @@ var caborData = {
     },
     "Judo": {
         items: ["Sit & Reach", "Push Up 1 Menit", "Medicine Chest Pass 5 Kg", "Medicine Chest Pass 3 Kg", "Hand Grip Kanan", "Hand Grip Kiri", "Expanding Push", "Expanding Pull", "Core Stability 12 Level", "1RM Squat", "RAST Test", "RAST Fatigue Index", "Illinois Agility", "Bleep Test"],
-        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Medicine Chest Pass 5 Kg": { mean: 5.5, sd: 1.5 }, "Hand Grip Kanan": { mean: 32, sd: 9 }, "Hand Grip Kiri": { mean: 29, sd: 8 }, "Expanding Push": { mean: 22, sd: 7 }, "Expanding Pull": { mean: 22, sd: 7 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "1RM Squat": { mean: 90, sd: 25 }, "RAST Test": { mean: 7, sd: 2 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Illinois Agility": { mean: 19, sd: 2.5 }, "Bleep Test": { mean: 42, sd: 7 } },
-        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Medicine Chest Pass 5 Kg": { mean: 7, sd: 1.8 }, "Hand Grip Kanan": { mean: 42, sd: 11 }, "Hand Grip Kiri": { mean: 38, sd: 10 }, "Expanding Push": { mean: 30, sd: 8 }, "Expanding Pull": { mean: 30, sd: 8 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "1RM Squat": { mean: 110, sd: 35 }, "RAST Test": { mean: 9, sd: 2.5 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Illinois Agility": { mean: 16, sd: 2.2 }, "Bleep Test": { mean: 50, sd: 8 } },
+        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Medicine Chest Pass 5 Kg": { mean: 5.5, sd: 1.5 }, "Hand Grip Kanan": { mean: 32, sd: 9 }, "Hand Grip Kiri": { mean: 29, sd: 8 }, "Expanding Push": { mean: 22, sd: 7 }, "Expanding Pull": { mean: 22, sd: 7 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "1RM Squat": { mean: 90, sd: 25 }, "RAST Test": { mean: 9, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Illinois Agility": { mean: 19, sd: 2.5 }, "Bleep Test": { mean: 42, sd: 7 } },
+        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Medicine Chest Pass 5 Kg": { mean: 7, sd: 1.8 }, "Hand Grip Kanan": { mean: 42, sd: 11 }, "Hand Grip Kiri": { mean: 38, sd: 10 }, "Expanding Push": { mean: 30, sd: 8 }, "Expanding Pull": { mean: 30, sd: 8 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "1RM Squat": { mean: 110, sd: 35 }, "RAST Test": { mean: 10.5, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Illinois Agility": { mean: 16, sd: 2.2 }, "Bleep Test": { mean: 50, sd: 8 } },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "Medicine Chest Pass 5 Kg", "Medicine Chest Pass 3 Kg", "Hand Grip Kanan", "Hand Grip Kiri", "Expanding Push", "Expanding Pull", "Core Stability 12 Level", "1RM Squat", "RAST Test", "Bleep Test"],
         catatan: "Kombinasi kekuatan, daya tahan, dan kelincahan. RAST Test menggunakan kalkulator otomatis. Expanding Push dan Pull diukur terpisah."
     },
     "Gulat": {
         items: ["Sit & Reach", "Push Up 1 Menit", "Pull Up 1 Menit", "Back Up 1 Menit", "Core Stability 12 Level", "1RM Squat", "Stork Stand Kanan", "Stork Stand Kiri", "Shoulder Mobility Kanan", "Shoulder Mobility Kiri", "RAST Test", "RAST Fatigue Index", "Illinois Agility", "Bleep Test"],
-        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Pull Up 1 Menit": { mean: 8, sd: 4 }, "Back Up 1 Menit": { mean: 23, sd: 8 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "1RM Squat": { mean: 90, sd: 25 }, "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 }, "Shoulder Mobility Kanan": { mean: 28, sd: 6 }, "Shoulder Mobility Kiri": { mean: 28, sd: 6 }, "RAST Test": { mean: 7, sd: 2 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Illinois Agility": { mean: 19, sd: 2.5 }, "Bleep Test": { mean: 42, sd: 7 } },
-        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Pull Up 1 Menit": { mean: 14, sd: 5 }, "Back Up 1 Menit": { mean: 32, sd: 10 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "1RM Squat": { mean: 110, sd: 35 }, "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 }, "Shoulder Mobility Kanan": { mean: 33, sd: 6 }, "Shoulder Mobility Kiri": { mean: 33, sd: 6 }, "RAST Test": { mean: 9, sd: 2.5 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Illinois Agility": { mean: 16, sd: 2.2 }, "Bleep Test": { mean: 50, sd: 8 } },
+        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Pull Up 1 Menit": { mean: 8, sd: 4 }, "Back Up 1 Menit": { mean: 23, sd: 8 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "1RM Squat": { mean: 90, sd: 25 }, "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 }, "Shoulder Mobility Kanan": { mean: 28, sd: 6 }, "Shoulder Mobility Kiri": { mean: 28, sd: 6 }, "RAST Test": { mean: 9, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Illinois Agility": { mean: 19, sd: 2.5 }, "Bleep Test": { mean: 42, sd: 7 } },
+        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Pull Up 1 Menit": { mean: 14, sd: 5 }, "Back Up 1 Menit": { mean: 32, sd: 10 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "1RM Squat": { mean: 110, sd: 35 }, "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 }, "Shoulder Mobility Kanan": { mean: 33, sd: 6 }, "Shoulder Mobility Kiri": { mean: 33, sd: 6 }, "RAST Test": { mean: 10.5, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Illinois Agility": { mean: 16, sd: 2.2 }, "Bleep Test": { mean: 50, sd: 8 } },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "Pull Up 1 Menit", "Back Up 1 Menit", "Core Stability 12 Level", "1RM Squat", "Stork Stand Kanan", "Stork Stand Kiri", "RAST Test", "Bleep Test"],
         catatan: "Tes keseimbangan (Stork Stand Kanan & Kiri) diukur dalam menit:detik. Illinois Agility mengukur kelincahan. Shoulder Mobility: hasil semakin kecil semakin bagus."
     },
     "Sambo": {
         items: ["Sit & Reach", "Push Up 1 Menit", "Pull Up 1 Menit", "Back Up 1 Menit", "Hand Grip Kanan", "Hand Grip Kiri", "Core Stability 12 Level", "1RM Squat", "RAST Test", "RAST Fatigue Index", "Illinois Agility", "Stork Stand Kanan", "Stork Stand Kiri", "Bleep Test"],
-        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Pull Up 1 Menit": { mean: 8, sd: 4 }, "Back Up 1 Menit": { mean: 23, sd: 8 }, "Hand Grip Kanan": { mean: 32, sd: 9 }, "Hand Grip Kiri": { mean: 29, sd: 8 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "1RM Squat": { mean: 90, sd: 25 }, "RAST Test": { mean: 7, sd: 2 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Illinois Agility": { mean: 19, sd: 2.5 }, "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 }, "Bleep Test": { mean: 42, sd: 7 } },
-        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Pull Up 1 Menit": { mean: 14, sd: 5 }, "Back Up 1 Menit": { mean: 32, sd: 10 }, "Hand Grip Kanan": { mean: 42, sd: 11 }, "Hand Grip Kiri": { mean: 38, sd: 10 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "1RM Squat": { mean: 110, sd: 35 }, "RAST Test": { mean: 9, sd: 2.5 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Illinois Agility": { mean: 16, sd: 2.2 }, "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 }, "Bleep Test": { mean: 50, sd: 8 } },
+        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Pull Up 1 Menit": { mean: 8, sd: 4 }, "Back Up 1 Menit": { mean: 23, sd: 8 }, "Hand Grip Kanan": { mean: 32, sd: 9 }, "Hand Grip Kiri": { mean: 29, sd: 8 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "1RM Squat": { mean: 90, sd: 25 }, "RAST Test": { mean: 9, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Illinois Agility": { mean: 19, sd: 2.5 }, "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 }, "Bleep Test": { mean: 42, sd: 7 } },
+        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Pull Up 1 Menit": { mean: 14, sd: 5 }, "Back Up 1 Menit": { mean: 32, sd: 10 }, "Hand Grip Kanan": { mean: 42, sd: 11 }, "Hand Grip Kiri": { mean: 38, sd: 10 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "1RM Squat": { mean: 110, sd: 35 }, "RAST Test": { mean: 10.5, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Illinois Agility": { mean: 16, sd: 2.2 }, "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 }, "Bleep Test": { mean: 50, sd: 8 } },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "Pull Up 1 Menit", "Back Up 1 Menit", "Hand Grip Kanan", "Hand Grip Kiri", "Core Stability 12 Level", "1RM Squat", "RAST Test", "Stork Stand Kanan", "Stork Stand Kiri", "Bleep Test"],
         catatan: "Mirip dengan Gulat dan Judo. Hand Grip diukur dalam kg per tangan."
     },
     "Tenis Meja": {
         items: ["Sit & Reach", "Push Up 1 Menit", "Back Up 1 Menit", "Core Stability 12 Level", "Wall Sit", "Hand Grip Kanan", "Hand Grip Kiri", "Stork Stand Kanan", "Stork Stand Kiri", "RAST Test", "RAST Fatigue Index", "Hand Wall Toss Test", "Bleep Test"],
-        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Back Up 1 Menit": { mean: 23, sd: 8 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "Wall Sit": { mean: 55, sd: 18 }, "Hand Grip Kanan": { mean: 32, sd: 9 }, "Hand Grip Kiri": { mean: 29, sd: 8 }, "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 }, "RAST Test": { mean: 7, sd: 2 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Hand Wall Toss Test": { mean: 18, sd: 6 }, "Bleep Test": { mean: 42, sd: 7 } },
-        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Back Up 1 Menit": { mean: 32, sd: 10 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "Wall Sit": { mean: 75, sd: 20 }, "Hand Grip Kanan": { mean: 42, sd: 11 }, "Hand Grip Kiri": { mean: 38, sd: 10 }, "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 }, "RAST Test": { mean: 9, sd: 2.5 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Hand Wall Toss Test": { mean: 25, sd: 7 }, "Bleep Test": { mean: 50, sd: 8 } },
+        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Back Up 1 Menit": { mean: 23, sd: 8 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "Wall Sit": { mean: 55, sd: 18 }, "Hand Grip Kanan": { mean: 32, sd: 9 }, "Hand Grip Kiri": { mean: 29, sd: 8 }, "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 }, "RAST Test": { mean: 9, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Hand Wall Toss Test": { mean: 18, sd: 6 }, "Bleep Test": { mean: 42, sd: 7 } },
+        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Back Up 1 Menit": { mean: 32, sd: 10 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "Wall Sit": { mean: 75, sd: 20 }, "Hand Grip Kanan": { mean: 42, sd: 11 }, "Hand Grip Kiri": { mean: 38, sd: 10 }, "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 }, "RAST Test": { mean: 10.5, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Hand Wall Toss Test": { mean: 25, sd: 7 }, "Bleep Test": { mean: 50, sd: 8 } },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "Back Up 1 Menit", "Core Stability 12 Level", "Wall Sit", "Hand Grip Kanan", "Hand Grip Kiri", "Stork Stand Kanan", "Stork Stand Kiri", "RAST Test", "Hand Wall Toss Test", "Bleep Test"],
         catatan: "Fokus pada kekuatan genggaman dan keseimbangan. Hand Wall Toss Test diukur dalam kali."
     },
@@ -1458,8 +1405,8 @@ var caborData = {
     },
     "IBC MMA": {
         items: ["Sit & Reach", "Push Up 1 Menit", "Core Stability 12 Level", "Medicine Chest Pass 5 Kg", "Medicine Chest Pass 3 Kg", "RAST Test", "RAST Fatigue Index", "Illinois Agility", "Bleep Test"],
-        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "Medicine Chest Pass 5 Kg": { mean: 5.5, sd: 1.5 }, "RAST Test": { mean: 7, sd: 2 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Illinois Agility": { mean: 19, sd: 2.5 }, "Bleep Test": { mean: 42, sd: 7 } },
-        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "Medicine Chest Pass 5 Kg": { mean: 7, sd: 1.8 }, "RAST Test": { mean: 9, sd: 2.5 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Illinois Agility": { mean: 16, sd: 2.2 }, "Bleep Test": { mean: 50, sd: 8 } },
+        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Push Up 1 Menit": { mean: 25, sd: 9 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "Medicine Chest Pass 5 Kg": { mean: 5.5, sd: 1.5 }, "RAST Test": { mean: 9, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Illinois Agility": { mean: 19, sd: 2.5 }, "Bleep Test": { mean: 42, sd: 7 } },
+        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Push Up 1 Menit": { mean: 35, sd: 11 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "Medicine Chest Pass 5 Kg": { mean: 7, sd: 1.8 }, "RAST Test": { mean: 10.5, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Illinois Agility": { mean: 16, sd: 2.2 }, "Bleep Test": { mean: 50, sd: 8 } },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "Core Stability 12 Level", "Medicine Chest Pass 5 Kg", "Medicine Chest Pass 3 Kg", "RAST Test", "Bleep Test"],
         catatan: "Cabor bela diri MMA. RAST Test menggunakan kalkulator otomatis."
     },
@@ -1472,8 +1419,8 @@ var caborData = {
     },
     "Pencak Silat": {
         items: ["Sit & Reach", "Pull Up 1 Menit", "Core Stability 12 Level", "3 Hop Jump Kanan", "3 Hop Jump Kiri", "Medicine Chest Pass 5 Kg", "Medicine Chest Pass 3 Kg", "Hand Grip Kanan", "Hand Grip Kiri", "RAST Test", "RAST Fatigue Index", "Zig Zag Run Test", "Stork Stand Kanan", "Stork Stand Kiri", "Hand Wall Toss Test", "Bleep Test"],
-        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Pull Up 1 Menit": { mean: 8, sd: 4 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "3 Hop Jump Kanan": { mean: 5.5, sd: 1 }, "3 Hop Jump Kiri": { mean: 5.2, sd: 1 }, "Medicine Chest Pass 5 Kg": { mean: 5.5, sd: 1.5 }, "Hand Grip Kanan": { mean: 32, sd: 9 }, "Hand Grip Kiri": { mean: 29, sd: 8 }, "RAST Test": { mean: 7, sd: 2 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Zig Zag Run Test": { mean: 12, sd: 2 }, "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 }, "Hand Wall Toss Test": { mean: 18, sd: 6 }, "Bleep Test": { mean: 42, sd: 7 } },
-        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Pull Up 1 Menit": { mean: 14, sd: 5 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "3 Hop Jump Kanan": { mean: 6.5, sd: 1.2 }, "3 Hop Jump Kiri": { mean: 6.2, sd: 1.2 }, "Medicine Chest Pass 5 Kg": { mean: 7, sd: 1.8 }, "Hand Grip Kanan": { mean: 42, sd: 11 }, "Hand Grip Kiri": { mean: 38, sd: 10 }, "RAST Test": { mean: 9, sd: 2.5 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Zig Zag Run Test": { mean: 10, sd: 1.5 }, "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 }, "Hand Wall Toss Test": { mean: 25, sd: 7 }, "Bleep Test": { mean: 50, sd: 8 } },
+        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Pull Up 1 Menit": { mean: 8, sd: 4 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "3 Hop Jump Kanan": { mean: 5.5, sd: 1 }, "3 Hop Jump Kiri": { mean: 5.2, sd: 1 }, "Medicine Chest Pass 5 Kg": { mean: 5.5, sd: 1.5 }, "Hand Grip Kanan": { mean: 32, sd: 9 }, "Hand Grip Kiri": { mean: 29, sd: 8 }, "RAST Test": { mean: 9, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Zig Zag Run Test": { mean: 12, sd: 2 }, "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 }, "Hand Wall Toss Test": { mean: 18, sd: 6 }, "Bleep Test": { mean: 42, sd: 7 } },
+        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Pull Up 1 Menit": { mean: 14, sd: 5 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "3 Hop Jump Kanan": { mean: 6.5, sd: 1.2 }, "3 Hop Jump Kiri": { mean: 6.2, sd: 1.2 }, "Medicine Chest Pass 5 Kg": { mean: 7, sd: 1.8 }, "Hand Grip Kanan": { mean: 42, sd: 11 }, "Hand Grip Kiri": { mean: 38, sd: 10 }, "RAST Test": { mean: 10.5, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Zig Zag Run Test": { mean: 10, sd: 1.5 }, "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 }, "Hand Wall Toss Test": { mean: 25, sd: 7 }, "Bleep Test": { mean: 50, sd: 8 } },
         higherIsBetter: ["Sit & Reach", "Pull Up 1 Menit", "Core Stability 12 Level", "3 Hop Jump Kanan", "3 Hop Jump Kiri", "Medicine Chest Pass 5 Kg", "Medicine Chest Pass 3 Kg", "Hand Grip Kanan", "Hand Grip Kiri", "RAST Test", "Stork Stand Kanan", "Stork Stand Kiri", "Hand Wall Toss Test", "Bleep Test"],
         catatan: "3 Hop Jump berbeda dari 10 Hop Jump. Hand Grip diukur per tangan (kanan & kiri)."
     },
@@ -1521,8 +1468,8 @@ var caborData = {
     },
     "Tarung Derajat": {
         items: ["Sit & Reach", "Pull Up 1 Menit", "Sit Up 2 Menit", "Core Stability 12 Level", "10 Hop Jump Kanan", "10 Hop Jump Kiri", "Medicine Chest Pass 5 Kg", "Medicine Chest Pass 3 Kg", "RAST Test", "RAST Fatigue Index", "Zig Zag Run Test", "Bleep Test"],
-        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Pull Up 1 Menit": { mean: 8, sd: 4 }, "Sit Up 2 Menit": { mean: 45, sd: 15 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "10 Hop Jump Kanan": { mean: 14, sd: 2.5 }, "10 Hop Jump Kiri": { mean: 13.5, sd: 2.5 }, "Medicine Chest Pass 5 Kg": { mean: 5.5, sd: 1.5 }, "RAST Test": { mean: 7, sd: 2 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Zig Zag Run Test": { mean: 12, sd: 2 }, "Bleep Test": { mean: 42, sd: 7 } },
-        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Pull Up 1 Menit": { mean: 14, sd: 5 }, "Sit Up 2 Menit": { mean: 60, sd: 18 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "10 Hop Jump Kanan": { mean: 17, sd: 2.8 }, "10 Hop Jump Kiri": { mean: 16.5, sd: 2.8 }, "Medicine Chest Pass 5 Kg": { mean: 7, sd: 1.8 }, "RAST Test": { mean: 9, sd: 2.5 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Zig Zag Run Test": { mean: 10, sd: 1.5 }, "Bleep Test": { mean: 50, sd: 8 } },
+        normaUnder17: { "Sit & Reach": { mean: 28, sd: 6 }, "Pull Up 1 Menit": { mean: 8, sd: 4 }, "Sit Up 2 Menit": { mean: 45, sd: 15 }, "Core Stability 12 Level": { mean: 6, sd: 2.5 }, "10 Hop Jump Kanan": { mean: 14, sd: 2.5 }, "10 Hop Jump Kiri": { mean: 13.5, sd: 2.5 }, "Medicine Chest Pass 5 Kg": { mean: 5.5, sd: 1.5 }, "RAST Test": { mean: 9, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.5, sd: 0.8 }, "Zig Zag Run Test": { mean: 12, sd: 2 }, "Bleep Test": { mean: 42, sd: 7 } },
+        normaOver17: { "Sit & Reach": { mean: 32, sd: 6 }, "Pull Up 1 Menit": { mean: 14, sd: 5 }, "Sit Up 2 Menit": { mean: 60, sd: 18 }, "Core Stability 12 Level": { mean: 8, sd: 2.5 }, "10 Hop Jump Kanan": { mean: 17, sd: 2.8 }, "10 Hop Jump Kiri": { mean: 16.5, sd: 2.8 }, "Medicine Chest Pass 5 Kg": { mean: 7, sd: 1.8 }, "RAST Test": { mean: 10.5, sd: 1.7 }, "RAST Fatigue Index": { mean: 1.8, sd: 0.9 }, "Zig Zag Run Test": { mean: 10, sd: 1.5 }, "Bleep Test": { mean: 50, sd: 8 } },
         higherIsBetter: ["Sit & Reach", "Pull Up 1 Menit", "Sit Up 2 Menit", "Core Stability 12 Level", "10 Hop Jump Kanan", "10 Hop Jump Kiri", "Medicine Chest Pass 5 Kg", "Medicine Chest Pass 3 Kg", "RAST Test", "Bleep Test"],
         catatan: "Sit Up 2 Menit diukur dalam jumlah kali. RAST Test menggunakan kalkulator otomatis."
     },
@@ -1546,7 +1493,7 @@ var atletikNomor = {
             "Vertical Jump": { mean: 45, sd: 10 },
             "Wall Sit": { mean: 55, sd: 18 },
             "Core Stability 12 Level": { mean: 6, sd: 2.5 },
-            "Bleep Test": { mean: 38, sd: 7 }
+            "Bleep Test": { mean: 42, sd: 7 }
         },
         normaOver17: {
             "Sit & Reach": { mean: 32, sd: 6 },
@@ -1556,7 +1503,7 @@ var atletikNomor = {
             "Vertical Jump": { mean: 55, sd: 12 },
             "Wall Sit": { mean: 75, sd: 20 },
             "Core Stability 12 Level": { mean: 8, sd: 2.5 },
-            "Bleep Test": { mean: 44, sd: 8 }
+            "Bleep Test": { mean: 50, sd: 8 }
         },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "10 Hop Jump Kanan", "10 Hop Jump Kiri", "Vertical Jump", "Wall Sit", "Core Stability 12 Level", "Bleep Test"]
     },
@@ -1568,7 +1515,7 @@ var atletikNomor = {
             "Standing Broad Jump": { mean: 2.0, sd: 0.35 },
             "Wall Sit": { mean: 55, sd: 18 },
             "Core Stability 12 Level": { mean: 6, sd: 2.5 },
-            "Bleep Test": { mean: 38, sd: 7 }
+            "Bleep Test": { mean: 42, sd: 7 }
         },
         normaOver17: {
             "Sit & Reach": { mean: 32, sd: 6 },
@@ -1576,7 +1523,7 @@ var atletikNomor = {
             "Standing Broad Jump": { mean: 2.4, sd: 0.35 },
             "Wall Sit": { mean: 75, sd: 20 },
             "Core Stability 12 Level": { mean: 8, sd: 2.5 },
-            "Bleep Test": { mean: 44, sd: 8 }
+            "Bleep Test": { mean: 50, sd: 8 }
         },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "Standing Broad Jump", "Wall Sit", "Core Stability 12 Level", "Bleep Test"]
     },
@@ -1591,7 +1538,7 @@ var atletikNomor = {
             "Core Stability 12 Level": { mean: 6, sd: 2.5 },
             "Sprint 30 m": { mean: 5.0, sd: 0.5 },
             "Stork Stand Kanan": { mean: 25, sd: 10 }, "Stork Stand Kiri": { mean: 25, sd: 10 },
-            "Bleep Test": { mean: 38, sd: 7 }
+            "Bleep Test": { mean: 42, sd: 7 }
         },
         normaOver17: {
             "Sit & Reach": { mean: 32, sd: 6 },
@@ -1602,7 +1549,7 @@ var atletikNomor = {
             "Core Stability 12 Level": { mean: 8, sd: 2.5 },
             "Sprint 30 m": { mean: 4.3, sd: 0.4 },
             "Stork Stand Kanan": { mean: 40, sd: 12 }, "Stork Stand Kiri": { mean: 40, sd: 12 },
-            "Bleep Test": { mean: 44, sd: 8 }
+            "Bleep Test": { mean: 50, sd: 8 }
         },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "Sit Up 1 Menit", "Standing Broad Jump", "1RM Squat", "Core Stability 12 Level", "Stork Stand Kanan", "Stork Stand Kiri", "Bleep Test"]
     },
@@ -1615,7 +1562,7 @@ var atletikNomor = {
             "Core Stability 12 Level": { mean: 6, sd: 2.5 },
             "Medicine Overhead Throw": { mean: 6, sd: 2 },
             "Sprint 20 m": { mean: 3.8, sd: 0.4 },
-            "Bleep Test": { mean: 38, sd: 7 }
+            "Bleep Test": { mean: 42, sd: 7 }
         },
         normaOver17: {
             "Sit & Reach": { mean: 32, sd: 6 },
@@ -1624,7 +1571,7 @@ var atletikNomor = {
             "Core Stability 12 Level": { mean: 8, sd: 2.5 },
             "Medicine Overhead Throw": { mean: 8, sd: 2.5 },
             "Sprint 20 m": { mean: 3.2, sd: 0.3 },
-            "Bleep Test": { mean: 44, sd: 8 }
+            "Bleep Test": { mean: 50, sd: 8 }
         },
         higherIsBetter: ["Sit & Reach", "Push Up 1 Menit", "Sit Up 1 Menit", "Core Stability 12 Level", "Medicine Overhead Throw", "Medicine Overhead Throw 3 Kg", "Medicine Overhead Throw 5 kg", "Bleep Test"]
     }
@@ -1673,6 +1620,15 @@ var NORMA_ITEM_KELAMIN = {
         'medicine overhead throw 3 kg': { mean: 9, sd: 2.5 },
         'medicine overhead throw 5 kg': { mean: 8, sd: 2.5 }
     }
+};
+
+// Norma konversi untuk nilai RAST Test LAMA yang tersimpan dalam WATT absolut
+// (sebelum sistem memakai Relative Peak Power W/kg sesuai referensi Topend
+// Sports). Dipakai otomatis untuk nilai > 30 (mustahil dalam satuan W/kg).
+// Diturunkan dari sebaran data lama (mean/sd observasi).
+var NORMA_RAST_WATT_LAMA = {
+    under17: { mean: 193, sd: 64 },
+    over17: { mean: 198, sd: 85 }
 };
 
 // Jenis kelamin pemakai sebuah item tes ('' bila item itu untuk semua atlet).
@@ -2475,8 +2431,9 @@ function populateCaborDropdown() {
     if (current) sel.value = current;
 }
 
-function populateDashFilterCabor() {
-    var sel = document.getElementById('dashFilterCabor');
+function populateDashFilterCabor(prefix) {
+    prefix = prefix || 'dash';
+    var sel = document.getElementById(prefix + 'FilterCabor');
     var current = sel.value;
     sel.innerHTML = '<option value="">Semua Cabor</option>';
     if (isPelatih()) {
@@ -3018,7 +2975,7 @@ function getItemUnit(name) {
     if (li.indexOf('wall sit') >= 0 && li.indexOf('single') < 0) return 'detik';
     if (li.indexOf('core stability') >= 0) return 'level';
     if (li.indexOf('rast') >= 0 && (li.indexOf('fatigue') >= 0 || li.indexOf('fatique') >= 0)) return '';
-    if (li.indexOf('rast') >= 0) return 'watt';
+    if (li.indexOf('rast') >= 0) return 'W/kg';
     if (li.indexOf('hand wall') >= 0) return 'kali';
     return '';
 }
@@ -3439,6 +3396,9 @@ function computeEvaluation(a) {
         }
         var raw = parseFloat(a.nilai[name]);
         if (isNaN(raw)) return;
+        // Nilai negatif = input tidak valid (bukan hasil tes) dan tidak dihitung,
+        // kecuali Sit & Reach yang memang berskala terarah (bisa minus).
+        if (raw < 0 && itemKey(name) !== 'sit & reach') return;
         var li = name.toLowerCase();
         var isBleepTest = (li.indexOf('bleep test') >= 0 || li.indexOf('beep test') >= 0) && li.indexOf('shuttle') < 0;
         if (isBleepTest && raw > 0 && raw < 22) {
@@ -3466,6 +3426,14 @@ function computeEvaluation(a) {
         var s = normaFindByName(norma, itemKey(name));
         if (!s) s = getGlobalItemNorma(name, a.usia);
         if (!s) s = normaItemKelamin(name, a.usia);
+        // RAST Test: nilai lama (>30) tersimpan dalam watt absolut, jadi
+        // dibandingkan dengan norma konversi watt; nilai baru (W/kg) memakai
+        // norma referensi.
+        var skalaWattLama = false;
+        if (itemKey(name) === 'rast test' && raw > 30) {
+            s = isUsiaMuda(a.usia) ? NORMA_RAST_WATT_LAMA.under17 : NORMA_RAST_WATT_LAMA.over17;
+            skalaWattLama = true;
+        }
         if (!s || isNaN(parseFloat(s.mean)) || !(parseFloat(s.sd) > 0)) {
             // Norma benar-benar belum tersedia: JANGAN beri persentase palsu 50%
             // dan JANGAN ikut dihitung ke rata-rata/total performa.
@@ -3484,7 +3452,7 @@ function computeEvaluation(a) {
         var pct = calcItemPct(name, raw, s.mean, s.sd, higher);
         pct = +pct.toFixed(1);
         var cat = getPctCategory(pct);
-        items.push({ name: name, raw: raw, mean: s.mean, sd: s.sd, pct: pct, cat: cat });
+        items.push({ name: name, raw: raw, mean: s.mean, sd: s.sd, pct: pct, cat: cat, skalaWattLama: skalaWattLama });
         total += pct;
         cnt++;
     });
@@ -3652,6 +3620,8 @@ function buildAthleteResultRowsHtml(ev) {
         var rawDisplay;
         if (isShoulderMobility && it.brockport !== undefined) {
             rawDisplay = it.raw + ' cm (Skor: ' + it.brockport + '/3)';
+        } else if (it.skalaWattLama) {
+            rawDisplay = it.raw + ' watt (data lama)';
         } else {
             rawDisplay = it.raw + (unit ? ' ' + unit : '');
         }
@@ -4649,10 +4619,11 @@ function exportCSV() {
 }
 
 // ===== KOMPONEN BERSAMA: DASHBOARD HASIL TES FISIK (aplikasi & landing) =====
-// Perhitungan agregat & render bar kategori dipakai bersama oleh Dashboard
-// Hasil Tes Fisik di dalam aplikasi (renderDashboard) dan oleh section
-// "Hasil Tes Fisik" di landing page (renderLandingHasil), supaya angka
-// selalu identik. Landing hanya menampilkan angka agregat publik.
+// Satu builder + satu render dipakai oleh dashboard di dalam aplikasi (prefix
+// 'dash') dan oleh section Hasil Tes Fisik di landing page, supaya angka,
+// filter, dan perhitungan selalu sinkron. Section landing hanya memakai
+// fungsi perhitungan & render bar yang sama (computeDashStats +
+// renderKategoriBars) untuk menampilkan angka agregat publik.
 function computeDashStats(filtered) {
     var totalAtlet = filtered.length;
     var cabors = {};
@@ -4706,6 +4677,85 @@ function renderKategoriBars(katBar, kategoriCount, totalAtlet) {
     }).join('');
 }
 
+function buildDashPanelHtml(prefix) {
+    var icoUser = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>';
+    var icoBolt = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>';
+    var icoChart = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>';
+    var icoCheck = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+    var icoFilter = '<svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>';
+    var icoPie = '<svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>';
+    function card(iconCls, icon, label, idSuffix, val, valCls) {
+        return '<div class="bg-white rounded-2xl card-shadow p-5">' +
+            '<div class="flex items-center gap-3">' +
+                '<div class="' + iconCls + ' p-2.5 rounded-xl">' + icon + '</div>' +
+                '<div><p class="text-xs text-gray-400 font-semibold">' + label + '</p>' +
+                '<p id="' + prefix + idSuffix + '" class="' + valCls + ' text-gray-800">' + val + '</p></div>' +
+            '</div></div>';
+    }
+    return '<div class="space-y-6">' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">' +
+            card('bg-blue-100 text-blue-700', icoUser, 'Total Atlet', 'TotalAtlet', '0', 'text-2xl font-extrabold') +
+            card('bg-emerald-100 text-emerald-700', icoBolt, 'Total Cabor', 'TotalCabor', '0', 'text-2xl font-extrabold') +
+            card('bg-indigo-100 text-indigo-700', icoChart, 'Rata-rata Performa', 'AvgPerforma', '0%', 'text-2xl font-extrabold') +
+            card('bg-amber-100 text-amber-700', icoCheck, 'Kategori Dominan', 'KategoriDominan', '-', 'text-lg font-extrabold') +
+        '</div>' +
+        '<div class="bg-white rounded-2xl card-shadow p-5">' +
+            '<div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">' +
+                '<div class="flex items-center gap-2">' + icoFilter + '<span class="text-sm font-semibold text-gray-700">Filter:</span></div>' +
+                '<select id="' + prefix + 'FilterCabor" onchange="dashPanelFilterChange(\'' + prefix + '\')" class="px-4 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 bg-white">' +
+                    '<option value="">Semua Cabor</option>' +
+                '</select>' +
+                '<select id="' + prefix + 'FilterKelamin" onchange="dashPanelFilterChange(\'' + prefix + '\')" class="px-4 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 bg-white">' +
+                    '<option value="">Semua Kelamin</option>' +
+                    '<option value="Laki-laki">Laki-laki</option>' +
+                    '<option value="Perempuan">Perempuan</option>' +
+                '</select>' +
+            '</div>' +
+        '</div>' +
+        '<div class="bg-white rounded-2xl card-shadow p-5">' +
+            '<h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">' + icoPie + 'Distribusi Kategori Performa</h3>' +
+            '<div id="' + prefix + 'KategoriBar" class="space-y-3"></div>' +
+        '</div>' +
+    '</div>';
+}
+
+function mountDashPanel(prefix) {
+    var mount = document.getElementById(prefix + 'Mount');
+    if (mount && !mount.innerHTML) mount.innerHTML = buildDashPanelHtml(prefix);
+}
+
+function dashPanelFilterChange(prefix) {
+    if (prefix === 'dash') renderDashboard();
+    else renderDashPanel(prefix);
+}
+
+function renderDashPanel(prefix) {
+    mountDashPanel(prefix);
+    populateDashFilterCabor(prefix);
+    var filterCabor = document.getElementById(prefix + 'FilterCabor').value;
+    var filterKelamin = document.getElementById(prefix + 'FilterKelamin').value;
+    var filtered = dashboardAthletes.filter(function(a) {
+        if (isPelatih() && a.cabor !== getUserCabor()) return false;
+        if (filterCabor && a.cabor !== filterCabor) return false;
+        if (filterKelamin && a.kelamin !== filterKelamin) return false;
+        return true;
+    });
+    var stats = computeDashStats(filtered);
+    document.getElementById(prefix + 'TotalAtlet').textContent = stats.totalAtlet;
+    document.getElementById(prefix + 'TotalCabor').textContent = stats.totalCabor;
+    document.getElementById(prefix + 'AvgPerforma').textContent = stats.avgPerforma.toFixed(1) + '%';
+    var gc = getCategory(stats.avgPerforma);
+    document.getElementById(prefix + 'KategoriDominan').innerHTML = stats.totalAtlet
+        ? '<span class="text-' + gc.color + '-700">' + stats.maxKat + '</span> <span class="text-gray-400 text-sm">(' + stats.maxCount + ')</span>'
+        : '-';
+    renderKategoriBars(document.getElementById(prefix + 'KategoriBar'), stats.kategoriCount, stats.totalAtlet);
+    return filtered;
+}
+
+// Landing page publik: section "Hasil Tes Fisik" menampilkan HANYA angka
+// agregat (rata-rata performa + distribusi kategori) memakai perhitungan dan
+// render bar yang sama dengan Dashboard Hasil Tes Fisik di dalam aplikasi
+// (kondisi "semua cabor, semua jenis kelamin"). Tanpa nama/identitas atlet.
 function renderLandingHasil() {
     var avgEl = document.getElementById('hasilAvgPerforma');
     var noteEl = document.getElementById('hasilAvgNote');
@@ -4728,10 +4778,6 @@ function renderLandingHasil() {
 }
 
 function renderDashboard() {
-    populateDashFilterCabor();
-    var filterCabor = document.getElementById('dashFilterCabor').value;
-    var filterKelamin = document.getElementById('dashFilterKelamin').value;
-
     var banner = document.getElementById('dashCaborBanner');
     var bannerName = document.getElementById('dashCaborName');
     if (isPelatih()) {
@@ -4741,22 +4787,7 @@ function renderDashboard() {
         banner.classList.add('hidden');
     }
 
-    var filtered = dashboardAthletes.filter(function(a) {
-        if (isPelatih() && a.cabor !== getUserCabor()) return false;
-        if (filterCabor && a.cabor !== filterCabor) return false;
-        if (filterKelamin && a.kelamin !== filterKelamin) return false;
-        return true;
-    });
-
-    var stats = computeDashStats(filtered);
-    document.getElementById('dashTotalAtlet').textContent = stats.totalAtlet;
-    document.getElementById('dashTotalCabor').textContent = stats.totalCabor;
-    document.getElementById('dashAvgPerforma').textContent = stats.avgPerforma.toFixed(1) + '%';
-    var gc = getCategory(stats.avgPerforma);
-    document.getElementById('dashKategoriDominan').innerHTML = stats.totalAtlet
-        ? '<span class="text-' + gc.color + '-700">' + stats.maxKat + '</span> <span class="text-gray-400 text-sm">(' + stats.maxCount + ')</span>'
-        : '-';
-    renderKategoriBars(document.getElementById('dashKategoriBar'), stats.kategoriCount, stats.totalAtlet);
+    var filtered = renderDashPanel('dash');
 
     var tbody = document.getElementById('dashTableBody');
     var empty = document.getElementById('dashEmpty');
@@ -4962,7 +4993,7 @@ function previewRastResult() {
     var totalTime = times.reduce(function(a, b) { return a + b; }, 0);
     var fatigueIndex = totalTime > 0 ? (peakPower - minPower) / totalTime : 0;
 
-    document.getElementById('rastPeakPower').textContent = peakPower.toFixed(1) + ' W';
+    document.getElementById('rastPeakPower').textContent = peakPower.toFixed(1) + ' W (' + (weight > 0 ? (peakPower / weight).toFixed(2) + ' W/kg' : '-') + ')';
     document.getElementById('rastMinPower').textContent = minPower.toFixed(1) + ' W';
     document.getElementById('rastAvgPower').textContent = avgPower.toFixed(1) + ' W';
     document.getElementById('rastFIFinal').textContent = fatigueIndex.toFixed(2);
@@ -4996,7 +5027,9 @@ function applyRastResult() {
 
     var rastInp = document.querySelector('[data-test="RAST Test"]');
     if (rastInp) {
-        rastInp.value = +avgPower.toFixed(1);
+        // Simpan Relative Peak Power (W/kg) = daya puncak / berat badan, sesuai
+        // tabel norma referensi RAST (Topend Sports).
+        rastInp.value = weight > 0 ? +(peakPower / weight).toFixed(2) : +avgPower.toFixed(1);
         rastInp.dispatchEvent(new Event('input'));
     }
     var fiInp = document.querySelector('[data-test="RAST Fatigue Index"]');
@@ -6640,21 +6673,68 @@ function applyServerConfig(cfgRaw) {
     return { changed: localDiff, needsPush: serverDiff };
 }
 
+// Gabung dua daftar atlet berdasarkan id. Entri yang hanya ada di satu sisi
+// dipertahankan SEMUA, entri yang ada di dua sisi diambil yang updatedAt-nya
+// paling baru, sehingga edit di perangkat ini tidak kalah hanya karena server
+// sempat menulis duluan. Tidak ada data yang dibuang.
+function mergeAthletesByLatest(serverList, localList) {
+    var order = [], byId = {}, tanpaId = [], ditambahkan = 0, diperbarui = 0;
+    function stempel(a) {
+        return Date.parse(a && (a.updatedAt || a.createdAt) || '') || 0;
+    }
+    function put(a, isLocal) {
+        if (!a || typeof a !== 'object') return;
+        var k = a.id != null ? String(a.id) : '';
+        if (!k) {
+            tanpaId.push(a);
+            if (isLocal) ditambahkan++;
+            return;
+        }
+        if (!(k in byId)) {
+            byId[k] = a;
+            order.push(k);
+            if (isLocal) ditambahkan++;
+            return;
+        }
+        if (stempel(a) > stempel(byId[k])) {
+            byId[k] = a;
+            if (isLocal) diperbarui++;
+        }
+    }
+    (serverList || []).forEach(function(a) { put(a, false); });
+    (localList || []).forEach(function(a) { put(a, true); });
+    return {
+        list: order.map(function(k) { return byId[k]; }).concat(tanpaId),
+        ditambahkan: ditambahkan,
+        diperbarui: diperbarui
+    };
+}
+
 dbRef.on('value', function(snapshot) {
     var parts = splitServerSnapshot(snapshot.val());
     var incoming = parts.athletes;
 
+    // Cache lokal tidak dimuat saat halaman dibuka (sebelumnya hanya dipakai
+    // saat baca server gagal), padahal bisa berisi hasil tes yang belum sempat
+    // terkirim saat tulisan ke server sedang bermasalah. Muat dulu sebelum
+    // dibandingkan dengan server supaya data itu tidak hilang tertimpa snapshot.
+    if (!syncSeenServer && !dashboardAthletes.length) {
+        var bootCache = readLocalCache();
+        if (bootCache && Array.isArray(bootCache.athletes) && bootCache.athletes.length) {
+            dashboardAthletes = bootCache.athletes;
+            console.info('[Sync] memuat ' + dashboardAthletes.length + ' data dari cache perangkat.');
+        }
+    }
+
     // Sinkron pertama: perubahan lokal yang belum terkirim (mis. sedang offline)
-    // digabungkan berdasarkan id agar tidak hilang tertimpa server.
+    // digabungkan berdasarkan id agar tidak hilang tertimpa server. Hasil
+    // gabungan langsung ditandai untuk dikirim balik ke server.
     if (!syncSeenServer && dashboardAthletes.length) {
-        var serverIds = {};
-        incoming.forEach(function(a) { if (a && a.id != null) serverIds[a.id] = true; });
-        var localOnly = dashboardAthletes.filter(function(a) {
-            return a && a.id != null && !serverIds[a.id];
-        });
-        if (localOnly.length && syncPending) {
-            incoming = incoming.concat(localOnly);
-            console.info('[Sync] ' + localOnly.length + ' data lokal yang belum terkirim ikut digabungkan.');
+        var gabung = mergeAthletesByLatest(incoming, dashboardAthletes);
+        if (gabung.ditambahkan || gabung.diperbarui) {
+            incoming = gabung.list;
+            syncPending = true;
+            console.info('[Sync] ' + gabung.ditambahkan + ' data lokal baru + ' + gabung.diperbarui + ' pembaruan lokal ikut digabungkan dan akan dikirim ke server.');
         }
     }
     dashboardAthletes = incoming;
@@ -6991,7 +7071,7 @@ function normaStatusPenilaian(name, rows) {
     if (non) return non;
     if (kind === 'shoulder') return 'Dinilai dengan skor Brockport (0-3) yang dikonversi ke persentase';
     if (kind === 'bleep') return 'Input level.shuttle dikonversi ke VO2max, lalu dinilai dengan z-score';
-    if (kind === 'rast') return 'Nilai = rata-rata daya 6 sprint (watt), dinilai dengan z-score';
+    if (kind === 'rast') return 'Nilai = Relative Peak Power (daya puncak / berat badan, W/kg) sesuai referensi RAST; data lama dalam watt memakai norma konversi';
     if (!rows || !rows.length) return 'Tanpa norma - tampil "Norma belum diatur" dan tidak ikut dihitung ke performa';
     return 'Dinilai dengan z-score terhadap mean & sd norma';
 }
@@ -7000,7 +7080,7 @@ function normaCatatanBaris(name) {
     var kind = normaSpecialKind(name);
     if (kind === 'shoulder') return 'Mean/sd di bawah tersimpan di konfigurasi cabor tetapi TIDAK dipakai perhitungan (penilaian memakai skor Brockport).';
     if (kind === 'fi') return 'Norma tersedia di konfigurasi, tetapi item ini TIDAK ikut dihitung ke performa.';
-    if (kind === 'bleep') return 'Varian norma untuk nomor Atletik (Lompat Tinggi, 5000m & 3000m, Dasa Lomba, Lempar Lembing) berbeda dari norma umum.';
+    if (kind === 'bleep') return 'Norma Bleep Test kini seragam untuk semua cabor dan seluruh nomor Atletik (42/7 untuk usia <= 17; 50/8 untuk usia > 17).';
     return '';
 }
 
@@ -7252,7 +7332,7 @@ function normaPanelHtml(it) {
         html += '<div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl p-3 mb-3"><b>Penilaian Shoulder Mobility memakai skor Brockport</b> (bukan z-score): 0 cm = 3, 5 cm = 2,5, 10 cm = 2, 15 cm = 1,5, 20 cm = 1, 25 cm = 0,5, di atas 25 cm = 0. Persentase = (skor / 3) x 100.</div>';
     }
     if (it.special === 'rast') {
-        html += '<div class="bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs rounded-xl p-3 mb-3"><b>RAST Test</b> = rata-rata daya 6 sprint: P = berat badan (kg) x 35^2 / t^3 (t = waktu sprint, detik).</div>';
+        html += '<div class="bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs rounded-xl p-3 mb-3"><b>RAST Test</b> = Relative Peak Power (W/kg) = daya puncak / berat badan, dari P = berat badan (kg) x 35^2 / t^3 (t = waktu sprint, detik). Norma mengikuti tabel referensi RAST (Topend Sports). Nilai lama yang masih tersimpan dalam watt absolut (di atas 30) otomatis memakai norma konversi watt.</div>';
     }
     if (it.nonSkor) {
         html += '<div class="bg-gray-50 border border-gray-200 text-gray-600 text-xs rounded-xl p-3 mb-3">' + escHtml(it.nonSkor) + '</div>';
@@ -7595,3 +7675,4 @@ checkAuth();
 </script>
 </body>
 </html>
+
