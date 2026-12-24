@@ -1686,6 +1686,27 @@ function kunciSimpan(name) {
     return String(name == null ? '' : name).replace(/[.#$\/\[\]]/g, '-');
 }
 
+// Bersihkan kunci objek nilai sebuah atlet agar selalu lolos validasi key
+// Firebase. Penting untuk data LAMA: record yang ditulis sebelum ada
+// kunciSimpan() bisa saja memuat kunci ilegal (mis. "Critical Swim Speed / CSS")
+// dan key seperti itu membatalkan SELURUH proses set(), bukan hanya item itu.
+// Fungsi ini dipakai setiap data MASUK ke sistem (dari server maupun cache
+// lokal) supaya salinan di memori selalu bersih untuk dibaca DAN ditulis.
+function normalisasiAtlet(a) {
+    if (!a || typeof a !== 'object' || !a.nilai || typeof a.nilai !== 'object') return a;
+    var bersih = {}, berubah = false;
+    Object.keys(a.nilai).forEach(function(k) {
+        var k2 = kunciSimpan(k);
+        if (k2 !== k) berubah = true;
+        if (!(k2 in bersih)) bersih[k2] = a.nilai[k];
+    });
+    if (!berubah) return a;
+    var out = {};
+    Object.keys(a).forEach(function(k) { out[k] = a[k]; });
+    out.nilai = bersih;
+    return out;
+}
+
 // Daftar item untuk FORM input: tes VO2max diganti tes khusus cabor itu.
 function daftarItemForm(cabor, items) {
     var khusus = itemVo2maxKhusus(cabor);
@@ -1909,7 +1930,9 @@ function splitServerSnapshot(val) {
     function take(x) {
         if (!x || typeof x !== 'object') { if (x != null) athletes.push(x); return; }
         if (x[CFG_KEY] === CFG_VALUE) { cfg = x; return; }
-        athletes.push(x);
+        // Kunci nilai dibersihkan di sini (bukan hanya saat form diisi) karena
+        // data lama bisa membawa kunci yang membatalkan proses set().
+        athletes.push(normalisasiAtlet(x));
     }
     if (Array.isArray(val)) {
         val.forEach(take);
@@ -1974,8 +1997,8 @@ function readLocalCache() {
         if (!raw) return null;
         var parsed = JSON.parse(raw);
         // Format lama: langsung array atlet.
-        if (Array.isArray(parsed)) return { athletes: parsed, cfg: null };
-        return { athletes: parsed.athletes || [], cfg: parsed.cfg || null };
+        if (Array.isArray(parsed)) return { athletes: parsed.map(normalisasiAtlet), cfg: null };
+        return { athletes: (parsed.athletes || []).map(normalisasiAtlet), cfg: parsed.cfg || null };
     } catch (e) {
         return null;
     }
@@ -2134,12 +2157,15 @@ function canonValue(v) {
 
 function keyedList(cfg, coll) {
     var src = cfg[coll], out = {};
+    // Kunci peta ts/del harus lolos aturan key Firebase (lihat kunciSimpan).
+    // Untuk tiga koleksi di bawah ini hasil akhirnya berupa DAFTAR nilai, jadi
+    // membersihkan kuncinya aman dan tidak mengubah cara data dibaca.
     if (coll === 'extraCabor') {
-        src.forEach(function(n) { out[String(n)] = n; });
+        src.forEach(function(n) { out[kunciSimpan(String(n))] = n; });
     } else if (coll === 'masterItems') {
-        src.forEach(function(m) { out[itemKey(m.name)] = m; });
+        src.forEach(function(m) { out[kunciSimpan(itemKey(m.name))] = m; });
     } else if (coll === 'users') {
-        src.forEach(function(u) { out[String(u.username).toLowerCase()] = u; });
+        src.forEach(function(u) { out[kunciSimpan(String(u.username).toLowerCase())] = u; });
     } else {
         Object.keys(src || {}).forEach(function(k) { out[k] = src[k]; });
     }
@@ -5678,6 +5704,13 @@ function addCabor() {
         setAdminMsg('adminCaborError', 'Nama cabor tidak boleh kosong.');
         return;
     }
+    // Nama cabor dipakai sebagai kunci pada itemAssignments & caborAccess di
+    // Firebase, dan Firebase MENOLAK key yang memuat . # $ / [ ]. Karakter itu
+    // ditolak sejak awal supaya penyimpanan tidak gagal di kemudian hari.
+    if (/[.#$\/\[\]]/.test(name)) {
+        setAdminMsg('adminCaborError', 'Nama cabor tidak boleh memuat karakter . # $ / [ atau ] karena dilarang oleh Firebase. Contoh: ganti "Renang/Dayung" menjadi "Renang-Dayung".');
+        return;
+    }
     var dup = Object.keys(caborData).some(function(n) { return n.toLowerCase() === name.toLowerCase(); });
     if (dup) {
         setAdminMsg('adminCaborError', 'Cabor "' + name + '" sudah terdaftar, nama tidak boleh duplikat.');
@@ -5740,6 +5773,13 @@ function addMasterItem() {
     setAdminMsg('adminItemError', '');
     if (!name) {
         setAdminMsg('adminItemError', 'Nama item tes tidak boleh kosong.');
+        return;
+    }
+    // Nama item dipakai sebagai kunci data di Firebase, dan Firebase MENOLAK
+    // key yang memuat . # $ / [ ] (akan membatalkan seluruh proses simpan).
+    // Karena itu karakter itu ditolak sejak awal, sebelum masuk ke konfigurasi.
+    if (/[.#$\/\[\]]/.test(name)) {
+        setAdminMsg('adminItemError', 'Nama item tidak boleh memuat karakter . # $ / [ atau ] karena dilarang oleh Firebase. Contoh: ganti "400/200 m" menjadi "400-200 m".');
         return;
     }
     var key = itemKey(name);
