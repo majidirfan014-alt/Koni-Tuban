@@ -1631,6 +1631,149 @@ var NORMA_RAST_WATT_LAMA = {
     over17: { mean: 198, sd: 85 }
 };
 
+// ========== TES VO2MAX KHUSUS RENANG (SELAM & AKUATIK) ==========
+// Dua cabor ini tidak memakai Bleep Test untuk tes VO2max, melainkan tes
+// renang sendiri. Pemetaan di bawah hanya berlaku untuk cabor yang disebut;
+// seluruh cabor LAIN tetap memakai Bleep Test.
+//
+// Data LAMA yang sudah tersimpan dengan hasil Bleep Test TIDAK diubah dan
+// tidak dihitung ulang: nilai itu tetap dinilai dengan norma Bleep Test karena
+// daftarItemEvaluasi() tetap memeriksa kunci "Bleep Test" (item tanpa nilai
+// otomatis dilewati computeEvaluation). Tes baru hanya dipakai untuk data yang
+// diinput setelah update ini.
+var NAMA_TES_AEROBIC_SWIM = 'Aerobic Swim VO2max Test 15 Menit';
+var NAMA_TES_CSS = 'Tes 400 m dan 200 m (Critical Swim Speed / CSS)';
+
+// Kunci pendamping untuk menyimpan input mentah tes CSS (T400 & T200) agar
+// nilai turunan (pace & D') tetap bisa ditampilkan setelah data tersimpan.
+var SUFIX_T400 = ' - T400';
+var SUFIX_T200 = ' - T200';
+
+var VO2MAX_KHUSUS_CABOR = {
+    'selam': NAMA_TES_AEROBIC_SWIM,
+    'akuatik': NAMA_TES_CSS
+};
+
+// Apakah sebuah nama item adalah tes VO2max standar (Bleep/Beep Test)?
+function isItemVo2maxStandar(name) {
+    var li = String(name == null ? '' : name).toLowerCase();
+    return (li.indexOf('bleep test') >= 0 || li.indexOf('beep test') >= 0) && li.indexOf('shuttle') < 0;
+}
+
+// Nama item pengganti VO2max untuk sebuah cabor ('' bila tetap Bleep Test).
+function itemVo2maxKhusus(cabor) {
+    return VO2MAX_KHUSUS_CABOR[String(cabor == null ? '' : cabor).toLowerCase()] || '';
+}
+
+// Apakah sebuah kunci nilai termasuk keluarga tes VO2max (standar maupun
+// khusus renang)? Dipakai saat edit atlet agar hasil tes yang sudah tersimpan
+// tidak ikut terhapus hanya karena itemnya tidak lagi ditampilkan di form.
+function isItemVo2maxNilai(name) {
+    if (isItemVo2maxStandar(name)) return true;
+    var k = itemKey(name);
+    return k === itemKey(NAMA_TES_AEROBIC_SWIM) || k === itemKey(NAMA_TES_CSS);
+}
+
+// Daftar item untuk FORM input: tes VO2max diganti tes khusus cabor itu.
+function daftarItemForm(cabor, items) {
+    var khusus = itemVo2maxKhusus(cabor);
+    if (!khusus) return items;
+    return (items || []).map(function(n) { return isItemVo2maxStandar(n) ? khusus : n; });
+}
+
+// Daftar item untuk PERHITUNGAN: tes khusus menggantikan Bleep Test untuk data
+// baru, tetapi Bleep Test tetap ikut diperiksa agar data lama tetap dinilai.
+// Kunci yang tidak punya nilai otomatis dilewati computeEvaluation.
+function daftarItemEvaluasi(cabor, items) {
+    var khusus = itemVo2maxKhusus(cabor);
+    if (!khusus) return items;
+    var out = [];
+    (items || []).forEach(function(n) {
+        if (isItemVo2maxStandar(n)) {
+            out.push(n);
+            out.push(khusus);
+        } else {
+            out.push(n);
+        }
+    });
+    return out;
+}
+
+// Norma kedua tes renang di atas. Belum ada tabel norma resmi dari KONI, jadi
+// angka disusun dari padanan pace yang lazim pada atlet multi-cabor dan
+// diturunkan ke mean & sd (lihat penjelasan di menu Norma Tes):
+//   * Aerobic Swim VO2max Test 15 Menit (jarak tempuh, meter) - usia > 17:
+//     mean 700 m (setara pace 2:09/100 m), sd 150 m. Usia <= 17 sedikit di
+//     bawahnya: mean 620 m, sd 130 m.
+//   * Tes 400 m & 200 m (CSS, m/detik) - usia > 17: mean 1,25 m/detik
+//     (setara pace 1:20/100 m), sd 0,20. Usia <= 17: mean 1,10, sd 0,18.
+// Keduanya makin tinggi makin baik.
+var NORMA_TES_RENANG = {
+    under17: {
+        'aerobic swim vo2max test 15 menit': { mean: 620, sd: 130 },
+        'tes 400 m dan 200 m (critical swim speed / css)': { mean: 1.1, sd: 0.18 }
+    },
+    over17: {
+        'aerobic swim vo2max test 15 menit': { mean: 700, sd: 150 },
+        'tes 400 m dan 200 m (critical swim speed / css)': { mean: 1.25, sd: 0.2 }
+    }
+};
+
+// Format angka dengan pemisah desimal koma (konsisten dengan normaFmtNum).
+// Nol di belakang koma dibuang supaya tampilan tetap ringkas.
+function fmtAngka(n, desimal) {
+    if (n === null || n === undefined || isNaN(n)) return '-';
+    var s = Number(n).toFixed(desimal == null ? 1 : desimal);
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s.replace('.', ',');
+}
+
+// Parse waktu renang: "300" atau "5:00" (mm:dd) -> detik. NaN bila tidak valid.
+function parseWaktuRenang(s) {
+    s = String(s == null ? '' : s).trim().replace(',', '.');
+    if (!s) return NaN;
+    if (s.indexOf(':') >= 0) {
+        var p = s.split(':');
+        if (p.length !== 2) return NaN;
+        var m = parseFloat(p[0]), d = parseFloat(p[1]);
+        if (isNaN(m) || isNaN(d) || m < 0 || d < 0 || d >= 60) return NaN;
+        return m * 60 + d;
+    }
+    var v = parseFloat(s);
+    return (isNaN(v) || v < 0) ? NaN : v;
+}
+
+// Nilai turunan tiap tes renang untuk ditampilkan di detail hasil atlet.
+// Mengembalikan array string "Label: nilai" atau [] bila tidak berlaku.
+function turunanTesRenang(name, raw, semuaNilai) {
+    var li = String(name == null ? '' : name).toLowerCase();
+    if (li.indexOf('aerobic swim vo2max') >= 0) {
+        var jarak = parseFloat(raw);
+        if (!(jarak > 0)) return [];
+        return [
+            'Kecepatan: ' + fmtAngka(jarak / 900, 3) + ' m/detik',
+            'Pace: ' + fmtAngka(90000 / jarak, 1) + ' detik/100 m'
+        ];
+    }
+    if (li.indexOf('critical swim speed') >= 0) {
+        var s = semuaNilai || {};
+        var t400 = parseFloat(s[name + SUFIX_T400]);
+        var t200 = parseFloat(s[name + SUFIX_T200]);
+        if (!(t400 > 0) || !(t200 > 0) || t400 <= t200) return [];
+        var css = 200 / (t400 - t200);
+        var pace = (t400 - t200) / 2;
+        var dPrime = 400 - (css * t400);
+        return [
+            'T400: ' + fmtAngka(t400, 1) + ' detik',
+            'T200: ' + fmtAngka(t200, 1) + ' detik',
+            'CSS: ' + fmtAngka(css, 3) + ' m/detik',
+            'Pace CSS: ' + fmtAngka(pace, 1) + ' detik/100 m',
+            'D\u2032: ' + fmtAngka(dPrime, 1) + ' meter'
+        ];
+    }
+    return [];
+}
+
 // Jenis kelamin pemakai sebuah item tes ('' bila item itu untuk semua atlet).
 function itemKelamin(name) {
     return ITEM_KELAMIN[itemKey(name)] || '';
@@ -1919,6 +2062,10 @@ var BUILTIN_ITEMS = (function() {
     }
     Object.keys(caborData).forEach(function(c) { (caborData[c].items || []).forEach(add); });
     Object.keys(atletikNomor).forEach(function(n) { (atletikNomor[n].items || []).forEach(add); });
+    // Tes VO2max khusus renang (Selam & Akuatik) didaftarkan walau tidak
+    // tercantum langsung di daftar item bawaan, supaya ikut muncul di master
+    // item, form input cabor terkait, dan halaman Norma Tes.
+    Object.keys(VO2MAX_KHUSUS_CABOR).forEach(function(c) { add(VO2MAX_KHUSUS_CABOR[c]); });
     return list;
 })();
 
@@ -2740,6 +2887,13 @@ function populateEditForm(a) {
                     if (detikEl) detikEl.value = totalDetik % 60;
                 }
             });
+            // Input pendukung tes CSS (T400 & T200) diisi ulang dari nilai
+            // tersimpan, supaya form edit menampilkan kembali waktu mentahnya.
+            document.querySelectorAll('[data-simpan]').forEach(function(i) {
+                var bagian = String(i.getAttribute('data-simpan')).split('|');
+                var sumber = document.querySelector('[data-test="' + bagian[0] + ' - ' + bagian[1] + '"]');
+                if (sumber && sumber.value !== '') i.value = sumber.value;
+            });
         }
     }, 100);
     document.getElementById('fCatatanCedera').value = a.catatanCedera || '';
@@ -2781,6 +2935,9 @@ function buildTestFields(cabor) {
             return;
         }
     }
+    // Tes VO2max khusus renang: Selam & Akuatik menampilkan tes renangnya
+    // sendiri; cabor lain tetap Bleep Test (lihat VO2MAX_KHUSUS_CABOR).
+    items = daftarItemForm(cabor, items);
     // Item berbasis jenis kelamin: hanya varian yang sesuai pilihan "Jenis
     // Kelamin" pada form yang ditampilkan & nanti ikut dibaca saat disimpan.
     var saringItem = filterItemKelamin(items, document.getElementById('fKelamin').value);
@@ -2803,8 +2960,16 @@ function buildTestFields(cabor) {
         var isBleepTest = (li.indexOf('bleep test') >= 0 || li.indexOf('beep test') >= 0) && li.indexOf('shuttle') < 0;
         var isRastTest = li.indexOf('rast') >= 0 && li.indexOf('fatigue') < 0 && li.indexOf('fatique') < 0;
         var isRastFI = li.indexOf('rast') >= 0 && (li.indexOf('fatigue') >= 0 || li.indexOf('fatique') >= 0);
+        // Tes VO2max khusus renang dicek paling awal karena namanya mengandung
+        // kata "vo2max" yang akan salah diberi satuan Ml/Kg/Min di bawah.
+        var isSwim15 = li.indexOf('aerobic swim vo2max') >= 0;
+        var isCssTes = li.indexOf('critical swim speed') >= 0;
 
-        if (li.indexOf('sprint') >= 0 || li.indexOf('t test') >= 0 || li.indexOf('single leg wall sit') >= 0 || li === 'stroke stand' || li === 'stork stand' || li.indexOf('zig zag') >= 0 || li.indexOf('shuttle run') >= 0 || li.indexOf('plank') >= 0 || li.indexOf('illinois') >= 0) {
+        if (isSwim15) {
+            unit = 'meter';
+        } else if (isCssTes) {
+            unit = 'detik (T400 & T200)';
+        } else if (li.indexOf('sprint') >= 0 || li.indexOf('t test') >= 0 || li.indexOf('single leg wall sit') >= 0 || li === 'stroke stand' || li === 'stork stand' || li.indexOf('zig zag') >= 0 || li.indexOf('shuttle run') >= 0 || li.indexOf('plank') >= 0 || li.indexOf('illinois') >= 0) {
             unit = 'detik';
         } else if (li.indexOf('push up') >= 0 || li.indexOf('sit up') >= 0 || li.indexOf('pull up') >= 0 || li.indexOf('back up') >= 0) {
             unit = 'kali';
@@ -2862,6 +3027,35 @@ function buildTestFields(cabor) {
                     '</button>' +
                 '</div>' +
                 '<p class="text-[10px] text-green-600 mt-1">Input level & shuttle, VO2max otomatis</p>' +
+            '</div>';
+        }
+
+        if (isSwim15) {
+            return '<div class="bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 rounded-lg p-3">' +
+                '<label class="block text-xs font-semibold text-sky-700 mb-1">' + item + ' (' + unit + ')</label>' +
+                '<input type="number" step="any" data-test="' + item + '" placeholder="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm transition bg-white" oninput="checkFormReady()">' +
+                '<p class="text-[10px] text-sky-600 mt-1">Jarak tempuh selama renang 15 menit (meter). Kecepatan &amp; pace dihitung otomatis.</p>' +
+            '</div>';
+        }
+
+        if (isCssTes) {
+            return '<div class="bg-gradient-to-r from-sky-50 to-cyan-50 border border-sky-200 rounded-lg p-3">' +
+                '<label class="block text-xs font-semibold text-sky-700 mb-1">' + item + '</label>' +
+                '<div class="flex gap-2">' +
+                    '<div class="flex-1">' +
+                        '<input type="text" data-simpan="' + item + '|T400" placeholder="300 atau 5:00" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm transition bg-white" oninput="combineCss(\'' + item.replace(/'/g, "\\'") + '\')">' +
+                        '<p class="text-[10px] text-sky-500 mt-0.5">T400 (detik / mm:dd)</p>' +
+                    '</div>' +
+                    '<div class="flex-1">' +
+                        '<input type="text" data-simpan="' + item + '|T200" placeholder="140 atau 2:20" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm transition bg-white" oninput="combineCss(\'' + item.replace(/'/g, "\\'") + '\')">' +
+                        '<p class="text-[10px] text-sky-500 mt-0.5">T200 (detik / mm:dd)</p>' +
+                    '</div>' +
+                '</div>' +
+                '<input type="hidden" data-test="' + item + '" value="">' +
+                '<input type="hidden" data-test="' + item + SUFIX_T400 + '" value="">' +
+                '<input type="hidden" data-test="' + item + SUFIX_T200 + '" value="">' +
+                '<p data-cserr="' + item + '" class="hidden text-[10px] text-red-600 font-semibold mt-1"></p>' +
+                '<p class="text-[10px] text-sky-600 mt-1">T400 harus lebih besar dari T200. CSS, pace, dan D\u2032 dihitung otomatis.</p>' +
             '</div>';
         }
 
@@ -2961,8 +3155,65 @@ function combineStorkStand(itemName) {
     checkFormReady();
 }
 
+// Gabungkan input T400 & T200 tes CSS (Akuatik) menjadi satu nilai CSS
+// (m/detik) yang dinilai. Input boleh "300" (detik) atau "5:00" (mm:dd).
+// T400 harus lebih besar dari T200: bila tidak, tampilkan pesan error dan
+// JANGAN hitung apa pun (semua nilai dikosongkan supaya tidak ikut disimpan).
+function combineCss(itemName) {
+    var t400El = document.querySelector('[data-simpan="' + itemName + '|T400"]');
+    var t200El = document.querySelector('[data-simpan="' + itemName + '|T200"]');
+    var errEl = document.querySelector('[data-cserr="' + itemName + '"]');
+    var hidden = document.querySelector('[data-test="' + itemName + '"]');
+    var h400 = document.querySelector('[data-test="' + itemName + SUFIX_T400 + '"]');
+    var h200 = document.querySelector('[data-test="' + itemName + SUFIX_T200 + '"]');
+    var t400 = parseWaktuRenang(t400El ? t400El.value : '');
+    var t200 = parseWaktuRenang(t200El ? t200El.value : '');
+    var ok400 = !isNaN(t400) && t400 > 0;
+    var ok200 = !isNaN(t200) && t200 > 0;
+    var pesan = '', css = null;
+    if (ok400 && ok200) {
+        if (t400 <= t200) {
+            pesan = 'T400 harus lebih besar dari T200. Periksa kembali waktu yang diinput.';
+        } else {
+            css = +(200 / (t400 - t200)).toFixed(4);
+        }
+    } else if (ok400 || ok200) {
+        pesan = 'Isi kedua waktu (T400 dan T200) untuk menghitung CSS.';
+    }
+    if (errEl) {
+        errEl.textContent = pesan;
+        if (pesan) errEl.classList.remove('hidden');
+        else errEl.classList.add('hidden');
+    }
+    if (hidden) hidden.value = (css === null) ? '' : css;
+    if (h400) h400.value = (css === null) ? '' : t400;
+    if (h200) h200.value = (css === null) ? '' : t200;
+    checkFormReady();
+}
+
+// Nilai input pendukung (mis. T400/T200 tes CSS) yang bukan [data-test],
+// supaya tidak hilang ketika form dibangun ulang (perubahan jenis kelamin).
+function ambilInputPendukung() {
+    var out = {};
+    document.querySelectorAll('[data-simpan]').forEach(function(i) {
+        out[i.getAttribute('data-simpan')] = i.value;
+    });
+    return out;
+}
+
+function pulihkanInputPendukung(simpan) {
+    document.querySelectorAll('[data-simpan]').forEach(function(i) {
+        var k = i.getAttribute('data-simpan');
+        if (simpan[k] !== undefined) i.value = simpan[k];
+    });
+}
+
 function getItemUnit(name) {
     var li = name.toLowerCase();
+    // Tes VO2max khusus renang dicek paling awal karena namanya mengandung
+    // kata "vo2max" yang akan salah diberi satuan ml/kg/min di cabang bawah.
+    if (li.indexOf('aerobic swim vo2max') >= 0) return 'meter';
+    if (li.indexOf('critical swim speed') >= 0) return 'm/detik';
     if (li.indexOf('sprint') >= 0 || (li.indexOf('t test') >= 0 && li.indexOf('rast') < 0) || li.indexOf('stork stand') >= 0 || li.indexOf('zig zag') >= 0 || li.indexOf('shuttle run') >= 0 || li.indexOf('plank') >= 0 || li.indexOf('illinois') >= 0) return 'detik';
     if (li.indexOf('push up') >= 0 || li.indexOf('sit up') >= 0 || li.indexOf('pull up') >= 0 || li.indexOf('back up') >= 0) return 'kali';
     if (li.indexOf('bleep test') >= 0 || li.indexOf('beep test') >= 0) return 'ml/kg/min';
@@ -3043,12 +3294,14 @@ document.getElementById('fKelamin').addEventListener('change', function() {
     document.querySelectorAll('[data-test]').forEach(function(inp) {
         if (inp.value !== '' && inp.value !== null) terisi[inp.getAttribute('data-test')] = inp.value;
     });
+    var pendukung = ambilInputPendukung();
     var cabor = document.getElementById('fCabor').value;
     if (cabor) buildTestFields(cabor);
     document.querySelectorAll('[data-test]').forEach(function(inp) {
         var k = inp.getAttribute('data-test');
         if (terisi[k] !== undefined) inp.value = terisi[k];
     });
+    pulihkanInputPendukung(pendukung);
     checkFormReady();
 });
 
@@ -3311,6 +3564,9 @@ function buildGlobalNormaIndex() {
     // Prioritas 3: norma cadangan empat item berbasis kelamin
     catat(NORMA_ITEM_KELAMIN.under17, 'u17');
     catat(NORMA_ITEM_KELAMIN.over17, 'o17');
+    // Prioritas 4: norma tes VO2max khusus renang (Selam & Akuatik)
+    catat(NORMA_TES_RENANG.under17, 'u17');
+    catat(NORMA_TES_RENANG.over17, 'o17');
     return idx;
 }
 
@@ -3335,6 +3591,9 @@ function resolveArahGlobal(name) {
             arahGlobalCache[k] = true;
         } else if (normaSpecialKind(name) === 'shoulder') {
             arahGlobalCache[k] = false;
+        } else if (normaSpecialKind(name) === 'swim15' || normaSpecialKind(name) === 'css') {
+            // Tes renang khusus (Selam & Akuatik): makin jauh/cepat makin baik.
+            arahGlobalCache[k] = true;
         } else {
             var hi = false, lo = false;
             function scan(c) {
@@ -3376,6 +3635,10 @@ function computeEvaluation(a) {
         higherIsBetter = nomorData.higherIsBetter;
         evalItems = nomorData.items;
     }
+    // Cabor dengan tes VO2max khusus (Selam & Akuatik): tes barunya menggantikan
+    // Bleep Test untuk data baru, tetapi Bleep Test tetap ikut diperiksa supaya
+    // data lama tetap dinilai seperti sebelumnya. Kunci tanpa nilai dilewati.
+    evalItems = daftarItemEvaluasi(a.cabor, evalItems);
     var total = 0, cnt = 0;
     var items = [];
     // Item berbasis jenis kelamin hanya dibaca & dihitung bila jenis kelamin
@@ -3420,6 +3683,9 @@ function computeEvaluation(a) {
             cnt++;
             return;
         }
+        // Nilai turunan tes renang khusus (kecepatan, pace, CSS, D') agar bisa
+        // ditampilkan di detail hasil atlet tanpa menyimpan data dobel.
+        var turunan = turunanTesRenang(name, raw, a.nilai);
         // Urutan pencarian norma: norma milik cabor/nomor sendiri -> norma global
         // per item tes (dipakai cabor baru agar sama dengan cabor sebelumnya) ->
         // norma cadangan empat item berbasis kelamin (NORMA_ITEM_KELAMIN).
@@ -3437,7 +3703,7 @@ function computeEvaluation(a) {
         if (!s || isNaN(parseFloat(s.mean)) || !(parseFloat(s.sd) > 0)) {
             // Norma benar-benar belum tersedia: JANGAN beri persentase palsu 50%
             // dan JANGAN ikut dihitung ke rata-rata/total performa.
-            items.push({ name: name, raw: raw, tanpaNorma: true, pct: null, cat: null });
+            items.push({ name: name, raw: raw, tanpaNorma: true, pct: null, cat: null, turunan: turunan });
             return;
         }
         // Item lempar jarak (chest pass / overhead throw) selalu dianggap
@@ -3449,10 +3715,14 @@ function computeEvaluation(a) {
         } else {
             higher = resolveArahGlobal(name) || !!wajib;
         }
+        // Tes VO2max khusus renang (Selam & Akuatik) selalu makin tinggi makin
+        // baik. Dicek terpisah karena item ini tidak tercantum di daftar
+        // higherIsBetter milik cabor (daftar itu memuat nama Bleep Test lama).
+        if (normaSpecialKind(name) === 'swim15' || normaSpecialKind(name) === 'css') higher = true;
         var pct = calcItemPct(name, raw, s.mean, s.sd, higher);
         pct = +pct.toFixed(1);
         var cat = getPctCategory(pct);
-        items.push({ name: name, raw: raw, mean: s.mean, sd: s.sd, pct: pct, cat: cat, skalaWattLama: skalaWattLama });
+        items.push({ name: name, raw: raw, mean: s.mean, sd: s.sd, pct: pct, cat: cat, skalaWattLama: skalaWattLama, turunan: turunan });
         total += pct;
         cnt++;
     });
@@ -3617,11 +3887,17 @@ function buildAthleteResultRowsHtml(ev) {
         var unit = getItemUnit(it.name);
         var li = it.name.toLowerCase();
         var isShoulderMobility = li.indexOf('shoulder mobility') >= 0;
+        var isSwim15 = li.indexOf('aerobic swim vo2max') >= 0;
+        var isCssTes = li.indexOf('critical swim speed') >= 0;
         var rawDisplay;
         if (isShoulderMobility && it.brockport !== undefined) {
             rawDisplay = it.raw + ' cm (Skor: ' + it.brockport + '/3)';
         } else if (it.skalaWattLama) {
             rawDisplay = it.raw + ' watt (data lama)';
+        } else if (isSwim15) {
+            rawDisplay = fmtAngka(it.raw, 0) + ' meter (jarak 15 menit)';
+        } else if (isCssTes) {
+            rawDisplay = fmtAngka(it.raw, 3) + ' m/detik (CSS)';
         } else {
             rawDisplay = it.raw + (unit ? ' ' + unit : '');
         }
@@ -3633,6 +3909,10 @@ function buildAthleteResultRowsHtml(ev) {
         }
         if (isShoulderMobility) {
             refInfo = '<p class="text-[10px] text-gray-400 mt-0.5">0cm=Sempurna, 5cm=Baik, 10cm=Cukup, 20cm=Perlu Perbaikan</p>';
+        }
+        // Nilai turunan tes renang khusus (kecepatan, pace, CSS, D').
+        if (it.turunan && it.turunan.length) {
+            refInfo += '<p class="text-[10px] text-sky-600 font-semibold mt-0.5">' + it.turunan.map(escHtml).join(' &middot; ') + '</p>';
         }
         var pctCell, catCell;
         if (it.tanpaNorma) {
@@ -3897,7 +4177,11 @@ function saveAtlet() {
         var asli = dashboardAthletes.find(function(x) { return x.id === editingId; });
         if (asli && asli.nilai) {
             Object.keys(asli.nilai).forEach(function(k) {
-                if (!ditampilkan[k] && itemKelamin(k) && nilai[k] === undefined) nilai[k] = asli.nilai[k];
+                // Hasil tes VO2max (Bleep Test maupun tes renang khusus) juga
+                // harus dipertahankan: untuk cabor Selam & Akuatik, Bleep Test
+                // tidak lagi tampil di form tetapi hasil lamanya tetap boleh
+                // dinilai. Nilai tidak boleh hilang begitu saja saat edit.
+                if (!ditampilkan[k] && (itemKelamin(k) || isItemVo2maxNilai(k)) && nilai[k] === undefined) nilai[k] = asli.nilai[k];
             });
             // Jenis kelamin berubah setelah ada hasil tes: laporkan dampaknya
             // dulu, jangan menimpa/di diam-diam.
@@ -4155,6 +4439,22 @@ function populateComparisonFilters() {
     populateComparisonAthletes();
 }
 
+// Jenis tes VO2max yang dipakai sebuah sesi tes ("" bila tidak ada). Dipakai
+// menu Data Comparison untuk menandai pasangan sesi yang memakai jenis tes
+// berbeda (Bleep Test vs tes renang khusus Selam/Akuatik). Keduanya bukan tes
+// yang sama, sehingga perubahan naik/turun TIDAK boleh dibandingkan.
+function vo2maxJenisDipakai(a) {
+    var n = (a && a.nilai) || {};
+    function ada(nm) {
+        var v = n[nm];
+        return v !== undefined && v !== null && v !== '' && !isNaN(parseFloat(v));
+    }
+    if (ada(NAMA_TES_AEROBIC_SWIM)) return NAMA_TES_AEROBIC_SWIM;
+    if (ada(NAMA_TES_CSS)) return NAMA_TES_CSS;
+    if (ada('Bleep Test') || ada('Beep Test')) return 'Bleep Test';
+    return '';
+}
+
 function getComparisonPool() {
     var from = document.getElementById('cmpFilterFrom').value;
     var to = document.getElementById('cmpFilterTo').value;
@@ -4251,20 +4551,32 @@ function renderComparison() {
 
     var rowsHtml = '';
     var prevEv = null;
+    var prevJenis = '';
+    var adaPerbedaanJenis = false;
     history.forEach(function(a, i) {
         var ev = computeEvaluation(a);
         var cat = getCategory(ev.performa);
+        var curJenis = vo2maxJenisDipakai(a);
         var deltaHtml = '<span class="text-gray-300 text-xs font-semibold">—</span>';
         if (prevEv) {
-            var delta = +(ev.performa - prevEv.performa).toFixed(1);
-            var perubahanRelatif = prevEv.performa > 0 ? ((ev.performa - prevEv.performa) / prevEv.performa * 100) : null;
-            var infoPerubahan = perubahanRelatif === null ? ' <span class="text-gray-400 font-semibold">(n/a)</span>' : ' <span class="text-gray-400 font-semibold">(' + (perubahanRelatif > 0 ? '+' : '') + perubahanRelatif.toFixed(1) + '%)</span>';
-            if (delta > 0) {
-                deltaHtml = '<span class="text-emerald-600 font-bold text-xs">▲ +' + delta.toFixed(1) + '% (naik)</span>' + infoPerubahan;
-            } else if (delta < 0) {
-                deltaHtml = '<span class="text-red-500 font-bold text-xs">▼ ' + delta.toFixed(1) + '% (turun)</span>' + infoPerubahan;
+            // Bleep Test (data lama) dan tes renang khusus Selam/Akuatik adalah
+            // jenis tes yang BERBEDA, sehingga perubahan naik/turun TIDAK
+            // dibandingkan - cukup diberi keterangan yang jelas.
+            if (prevJenis && curJenis && prevJenis !== curJenis) {
+                adaPerbedaanJenis = true;
+                deltaHtml = '<span class="text-amber-600 font-bold text-xs">Jenis tes VO2max berbeda</span>' +
+                    '<p class="text-[10px] text-amber-600 mt-0.5">' + escHtml(prevJenis) + ' &rarr; ' + escHtml(curJenis) + ' &middot; tidak dibandingkan</p>';
             } else {
-                deltaHtml = '<span class="text-gray-500 font-bold text-xs">— 0% (tetap)</span>' + infoPerubahan;
+                var delta = +(ev.performa - prevEv.performa).toFixed(1);
+                var perubahanRelatif = prevEv.performa > 0 ? ((ev.performa - prevEv.performa) / prevEv.performa * 100) : null;
+                var infoPerubahan = perubahanRelatif === null ? ' <span class="text-gray-400 font-semibold">(n/a)</span>' : ' <span class="text-gray-400 font-semibold">(' + (perubahanRelatif > 0 ? '+' : '') + perubahanRelatif.toFixed(1) + '%)</span>';
+                if (delta > 0) {
+                    deltaHtml = '<span class="text-emerald-600 font-bold text-xs">▲ +' + delta.toFixed(1) + '% (naik)</span>' + infoPerubahan;
+                } else if (delta < 0) {
+                    deltaHtml = '<span class="text-red-500 font-bold text-xs">▼ ' + delta.toFixed(1) + '% (turun)</span>' + infoPerubahan;
+                } else {
+                    deltaHtml = '<span class="text-gray-500 font-bold text-xs">— 0% (tetap)</span>' + infoPerubahan;
+                }
             }
         }
         rowsHtml += '<tr class="border-b border-gray-100 fade-in">' +
@@ -4275,8 +4587,17 @@ function renderComparison() {
             '<td class="px-3 py-2.5">' + deltaHtml + '</td>' +
         '</tr>';
         prevEv = ev;
+        prevJenis = curJenis;
     });
     document.getElementById('cmpTableBody').innerHTML = rowsHtml;
+    // Keterangan yang jelas bila ada pasangan sesi dengan jenis tes VO2max
+    // berbeda (Bleep Test vs tes renang khusus) - keduanya tidak diperbandingkan.
+    if (adaPerbedaanJenis) {
+        info.innerHTML = '<b>Catatan perbandingan:</b> terdapat sesi yang memakai <b>jenis tes VO2max berbeda</b> ' +
+            '(Bleep Test untuk data lama, tes renang khusus untuk Selam/Akuatik). Karena keduanya bukan tes yang sama, ' +
+            'perubahan naik/turun <b>tidak ditampilkan</b> untuk pasangan tersebut dan sebaiknya tidak diperbandingkan.';
+        info.classList.remove('hidden');
+    }
     tableCard.classList.remove('hidden');
 
     if (history.length >= 2) {
@@ -4300,23 +4621,35 @@ function renderComparison() {
         lastCatEl.textContent = catLast.label;
         lastCatEl.className = 'inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-' + catLast.color + '-100 text-' + catLast.color + '-700';
 
-        var delta = +(evLast.performa - evPrev.performa).toFixed(1);
-        var perubahanRelatifKartu = evPrev.performa > 0 ? ((evLast.performa - evPrev.performa) / evPrev.performa * 100) : null;
-        document.getElementById('cmpDeltaDate').textContent = 'vs sesi sebelumnya · perubahan relatif ' + (perubahanRelatifKartu === null ? 'n/a (nilai awal 0%)' : (perubahanRelatifKartu > 0 ? '+' : '') + perubahanRelatifKartu.toFixed(1) + '%');
-        document.getElementById('cmpDeltaScore').textContent = (delta > 0 ? '+' : '') + delta.toFixed(1) + '%';
         var deltaBadge = document.getElementById('cmpDeltaBadge');
-        if (delta > 0) {
-            document.getElementById('cmpDeltaScore').className = 'text-2xl font-extrabold text-emerald-600';
-            deltaBadge.textContent = 'Naik';
-            deltaBadge.className = 'inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700';
-        } else if (delta < 0) {
-            document.getElementById('cmpDeltaScore').className = 'text-2xl font-extrabold text-red-500';
-            deltaBadge.textContent = 'Turun';
-            deltaBadge.className = 'inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-600';
-        } else {
+        // Jenis tes VO2max berbeda antara kedua sesi (Bleep Test vs tes renang
+        // khusus): jangan tampilkan perubahan naik/turun, cukup keterangannya.
+        var jenisPrevKartu = vo2maxJenisDipakai(prev);
+        var jenisLastKartu = vo2maxJenisDipakai(last);
+        if (jenisPrevKartu && jenisLastKartu && jenisPrevKartu !== jenisLastKartu) {
+            document.getElementById('cmpDeltaDate').textContent = 'vs sesi sebelumnya · jenis tes VO2max berbeda (' + jenisPrevKartu + ' -> ' + jenisLastKartu + '), tidak dibandingkan';
+            document.getElementById('cmpDeltaScore').textContent = '—';
             document.getElementById('cmpDeltaScore').className = 'text-2xl font-extrabold text-gray-800';
-            deltaBadge.textContent = 'Tetap';
-            deltaBadge.className = 'inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600';
+            deltaBadge.textContent = 'Jenis tes berbeda';
+            deltaBadge.className = 'inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-700';
+        } else {
+            var delta = +(evLast.performa - evPrev.performa).toFixed(1);
+            var perubahanRelatifKartu = evPrev.performa > 0 ? ((evLast.performa - evPrev.performa) / evPrev.performa * 100) : null;
+            document.getElementById('cmpDeltaDate').textContent = 'vs sesi sebelumnya · perubahan relatif ' + (perubahanRelatifKartu === null ? 'n/a (nilai awal 0%)' : (perubahanRelatifKartu > 0 ? '+' : '') + perubahanRelatifKartu.toFixed(1) + '%');
+            document.getElementById('cmpDeltaScore').textContent = (delta > 0 ? '+' : '') + delta.toFixed(1) + '%';
+            if (delta > 0) {
+                document.getElementById('cmpDeltaScore').className = 'text-2xl font-extrabold text-emerald-600';
+                deltaBadge.textContent = 'Naik';
+                deltaBadge.className = 'inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700';
+            } else if (delta < 0) {
+                document.getElementById('cmpDeltaScore').className = 'text-2xl font-extrabold text-red-500';
+                deltaBadge.textContent = 'Turun';
+                deltaBadge.className = 'inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-600';
+            } else {
+                document.getElementById('cmpDeltaScore').className = 'text-2xl font-extrabold text-gray-800';
+                deltaBadge.textContent = 'Tetap';
+                deltaBadge.className = 'inline-block mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600';
+            }
         }
     }
 
@@ -4602,7 +4935,15 @@ function exportCSV() {
     if (!source.length) { alert('Tidak ada data'); return; }
     var csv = 'Nama,Tempat Lahir,Tanggal Lahir,Usia,Kelamin,Cabor,Nomor,Tanggal,Catatan Cedera,';
     var allTests = new Set();
-    source.forEach(function(a) { Object.keys(a.nilai || {}).forEach(function(k) { allTests.add(k); }); });
+    source.forEach(function(a) {
+        Object.keys(a.nilai || {}).forEach(function(k) {
+            // Kunci pendamping input tes CSS (T400/T200) bukan item tes
+            // tersendiri, jadi tidak dijadikan kolom CSV. Nilainya sudah
+            // tercermin pada nilai CSS dan tampil di detail hasil atlet.
+            if (k.indexOf(SUFIX_T400) >= 0 || k.indexOf(SUFIX_T200) >= 0) return;
+            allTests.add(k);
+        });
+    });
     csv += Array.from(allTests).join(',') + ',Performa,Kategori\n';
     source.forEach(function(a) {
         var ev = computeEvaluation(a);
@@ -6849,7 +7190,8 @@ var NORMA_KATEGORI = ['Baik Sekali', 'Baik', 'Cukup', 'Kurang', 'Kurang Sekali']
 var NORMA_SUMBER_LABEL = {
     cabor: 'caborData (norma bawaan per cabor)',
     nomor: 'atletikNomor (norma khusus nomor Atletik)',
-    kelamin: 'NORMA_ITEM_KELAMIN (norma cadangan item berbasis kelamin)'
+    kelamin: 'NORMA_ITEM_KELAMIN (norma cadangan item berbasis kelamin)',
+    renang: 'NORMA_TES_RENANG (norma tes VO2max khusus renang)'
 };
 
 // Metadata tampilan: komponen fisik yang diukur tiap item. Hanya dipakai untuk
@@ -6885,6 +7227,8 @@ var ITEM_KOMPONEN = {
     'wall sit': 'Daya Tahan',
     'core stability 12 level': 'Daya Tahan',
     'bleep test': 'Daya Tahan Kardiorespirasi',
+    'aerobic swim vo2max test 15 menit': 'Daya Tahan Kardiorespirasi',
+    'tes 400 m dan 200 m (critical swim speed / css)': 'Daya Tahan Kardiorespirasi',
     'sprint 20 m': 'Kecepatan',
     'sprint 30 m': 'Kecepatan',
     'illinois agility': 'Kelincahan',
@@ -6931,6 +7275,8 @@ function normaSpecialKind(name) {
     if (li.indexOf('shoulder mobility') >= 0) return 'shoulder';
     if (li.indexOf('rast') >= 0 && (li.indexOf('fatigue') >= 0 || li.indexOf('fatique') >= 0)) return 'fi';
     if (li.indexOf('rast') >= 0) return 'rast';
+    if (li.indexOf('aerobic swim vo2max') >= 0) return 'swim15';
+    if (li.indexOf('critical swim speed') >= 0) return 'css';
     return '';
 }
 
@@ -6968,6 +7314,8 @@ function normaArah(name) {
     var key = itemKey(name);
     if (ITEM_KELAMIN[key]) return { label: 'Makin tinggi makin baik (jarak lempar)', higher: true };
     if (normaSpecialKind(name) === 'shoulder') return { label: 'Makin rendah makin baik (jarak antar tangan)', higher: false };
+    if (normaSpecialKind(name) === 'swim15') return { label: 'Makin tinggi makin baik (jarak tempuh 15 menit)', higher: true };
+    if (normaSpecialKind(name) === 'css') return { label: 'Makin tinggi makin baik (kecepatan renang kritis)', higher: true };
     var hi = false, lo = false;
     function scan(c) {
         if (!c || !normaItemInList(c.items, key)) return;
@@ -7055,8 +7403,21 @@ function normaRowsForItem(name) {
         var ko = NORMA_ITEM_KELAMIN.over17 ? normaFindByName(NORMA_ITEM_KELAMIN.over17, key) : null;
         if (ko) add('Usia > 17', wajib, ko.mean, ko.sd, 'kelamin', 'Norma cadangan item berbasis kelamin');
     }
+    // Norma tes VO2max khusus renang (Selam & Akuatik). Item ini tidak tercantum
+    // di daftar item bawaan, jadi pemakainya ditelusuri dari pemetaan khusus.
+    var pemakaiRenang = [];
+    Object.keys(VO2MAX_KHUSUS_CABOR).forEach(function(cb) {
+        if (itemKey(VO2MAX_KHUSUS_CABOR[cb]) === key) {
+            pemakaiRenang.push(cb.charAt(0).toUpperCase() + cb.slice(1));
+        }
+    });
+    var labelRenang = 'Norma tes VO2max khusus renang' + (pemakaiRenang.length ? ' - ' + pemakaiRenang.join(', ') : '');
+    var rnU = NORMA_TES_RENANG.under17 ? normaFindByName(NORMA_TES_RENANG.under17, key) : null;
+    if (rnU) add('Usia <= 17', '', rnU.mean, rnU.sd, 'renang', labelRenang);
+    var rnO = NORMA_TES_RENANG.over17 ? normaFindByName(NORMA_TES_RENANG.over17, key) : null;
+    if (rnO) add('Usia > 17', '', rnO.mean, rnO.sd, 'renang', labelRenang);
     var orderGroup = { 'Usia <= 17': 0, 'Usia > 17': 1 };
-    var orderSumber = { cabor: 0, nomor: 1, kelamin: 2 };
+    var orderSumber = { cabor: 0, nomor: 1, kelamin: 2, renang: 3 };
     rows.sort(function(a, b) {
         if (orderGroup[a.group] !== orderGroup[b.group]) return orderGroup[a.group] - orderGroup[b.group];
         if (orderSumber[a.sumber] !== orderSumber[b.sumber]) return orderSumber[a.sumber] - orderSumber[b.sumber];
@@ -7072,6 +7433,8 @@ function normaStatusPenilaian(name, rows) {
     if (kind === 'shoulder') return 'Dinilai dengan skor Brockport (0-3) yang dikonversi ke persentase';
     if (kind === 'bleep') return 'Input level.shuttle dikonversi ke VO2max, lalu dinilai dengan z-score';
     if (kind === 'rast') return 'Nilai = Relative Peak Power (daya puncak / berat badan, W/kg) sesuai referensi RAST; data lama dalam watt memakai norma konversi';
+    if (kind === 'swim15') return 'Jarak tempuh selama 15 menit (meter) dinilai dengan z-score; kecepatan & pace hanya nilai turunan untuk tampilan detail';
+    if (kind === 'css') return 'Input T400 & T200 (detik, boleh format mm:dd) dihitung menjadi CSS (m/detik), lalu CSS itulah yang dinilai dengan z-score';
     if (!rows || !rows.length) return 'Tanpa norma - tampil "Norma belum diatur" dan tidak ikut dihitung ke performa';
     return 'Dinilai dengan z-score terhadap mean & sd norma';
 }
@@ -7081,6 +7444,8 @@ function normaCatatanBaris(name) {
     if (kind === 'shoulder') return 'Mean/sd di bawah tersimpan di konfigurasi cabor tetapi TIDAK dipakai perhitungan (penilaian memakai skor Brockport).';
     if (kind === 'fi') return 'Norma tersedia di konfigurasi, tetapi item ini TIDAK ikut dihitung ke performa.';
     if (kind === 'bleep') return 'Norma Bleep Test kini seragam untuk semua cabor dan seluruh nomor Atletik (42/7 untuk usia <= 17; 50/8 untuk usia > 17).';
+    if (kind === 'swim15') return 'Hanya untuk cabor Selam (menggantikan Bleep Test). Data lama yang sudah tercatat dengan hasil Bleep Test tetap memakai norma Bleep Test dan tidak dihitung ulang.';
+    if (kind === 'css') return 'Hanya untuk cabor Akuatik (menggantikan Bleep Test). Data lama yang sudah tercatat dengan hasil Bleep Test tetap memakai norma Bleep Test dan tidak dihitung ulang.';
     return '';
 }
 
@@ -7195,6 +7560,18 @@ function normaFormulas() {
             rumus: 'performa = (jumlah seluruh persentase item yang dinilai) / (jumlah item x 100) x 100',
             penjelasan: 'Persentase dibulatkan 1 desimal. Kategori akhir diambil dari persentase tersebut dengan ambang kategori butir 4. Item yang tidak dinilai (antropometri, override, RAST Fatigue Index) tidak ikut dirata-ratakan.',
             contoh: '2 item bernilai 75% dan 90% -> performa = (165 / 200) x 100 = 82,5% -> Baik'
+        },
+        {
+            judul: '12. Aerobic Swim VO2max Test 15 Menit (khusus cabor Selam)',
+            rumus: 'kecepatan (m/detik) = jarak (meter) / 900 | pace per 100 m (detik) = 90.000 / jarak (meter)',
+            penjelasan: 'Menggantikan Bleep Test untuk cabor Selam. Input berupa jarak tempuh selama renang 15 menit (900 detik) dalam meter. Yang dinilai dengan z-score adalah jarak tempuhnya; kecepatan dan pace hanyalah nilai turunan untuk tampilan detail hasil. Data lama yang sudah tercatat dengan hasil Bleep Test TIDAK diubah - nilai itu tetap memakai norma Bleep Test. Cabor lain tetap memakai Bleep Test.',
+            contoh: 'Jarak 600 m -> kecepatan = 600/900 = 0,667 m/detik, pace = 90.000/600 = 150 detik/100 m'
+        },
+        {
+            judul: '13. Tes 400 m & 200 m / Critical Swim Speed (khusus cabor Akuatik)',
+            rumus: 'CSS (m/detik) = 200 / (T400 - T200) | pace CSS per 100 m (detik) = (T400 - T200) / 2 | D\u2032 (m) = 400 - (CSS x T400)',
+            penjelasan: 'Menggantikan Bleep Test untuk cabor Akuatik. Input berupa waktu tempuh T400 dan T200 dalam detik (boleh format mm:dd, dikonversi otomatis). T400 harus lebih besar dari T200 - bila tidak, pesan error ditampilkan dan tidak ada yang dihitung. Yang dinilai dengan z-score adalah CSS; T400, T200, pace CSS, dan D\u2032 adalah nilai turunan untuk tampilan detail hasil. Data lama dengan hasil Bleep Test tetap memakai norma Bleep Test.',
+            contoh: 'T400 = 300 detik, T200 = 140 detik -> CSS = 200/160 = 1,25 m/detik, pace = 160/2 = 80 detik/100 m, D\u2032 = 400 - (1,25 x 300) = 25 m'
         }
     ];
 }
@@ -7203,7 +7580,7 @@ function normaSumberList() {
     var list = [
         {
             judul: 'Sumber data norma',
-            isi: 'Seluruh nilai norma (mean & sd) dibaca langsung dari konfigurasi penilaian di index.html: caborData (20 cabor bawaan), atletikNomor (4 nomor Atletik), serta NORMA_ITEM_KELAMIN sebagai cadangan untuk 4 item berbasis kelamin. Sumber yang sama dipakai fungsi computeEvaluation saat menilai hasil tes atlet, sehingga halaman ini tidak pernah menyimpang dari logika penilaian.'
+            isi: 'Seluruh nilai norma (mean & sd) dibaca langsung dari konfigurasi penilaian di index.html: caborData (20 cabor bawaan), atletikNomor (4 nomor Atletik), NORMA_ITEM_KELAMIN sebagai cadangan untuk 4 item berbasis kelamin, serta NORMA_TES_RENANG untuk dua tes VO2max khusus renang. Sumber yang sama dipakai fungsi computeEvaluation saat menilai hasil tes atlet, sehingga halaman ini tidak pernah menyimpang dari logika penilaian.'
         },
         {
             judul: 'Referensi eksternal',
@@ -7212,6 +7589,10 @@ function normaSumberList() {
         {
             judul: 'Turunan NORMA_ITEM_KELAMIN',
             isi: 'Medicine Chest Pass 5 Kg (Laki-laki) = norma bawaan yang sudah dipakai 6 cabor (usia <= 17: 5,5 / 1,5; usia > 17: 7 / 1,8) - tidak diubah. Medicine Chest Pass 3 Kg (Perempuan) = norma Chest Pass 5 Kg + 1,0 m (bola 2 kg lebih ringan sehingga jarak rata-rata lebih jauh), sd tetap. Medicine Overhead Throw 5 kg (Laki-laki) = norma "Medicine Overhead Throw" bawaan Lempar Lembing (usia <= 17: 6 / 2; usia > 17: 8 / 2,5). Medicine Overhead Throw 3 Kg (Perempuan) = norma Overhead Throw + 1,0 m, sd tetap. Keempatnya lemparan jarak: makin jauh makin baik.'
+        },
+        {
+            judul: 'Norma tes VO2max khusus renang (NORMA_TES_RENANG)',
+            isi: 'Belum ada tabel norma resmi dari KONI untuk kedua tes renang ini, jadi mean & sd disusun dari padanan pace yang lazim pada atlet multi-cabor lalu diturunkan ke sebaran mean/sd. Aerobic Swim VO2max Test 15 Menit (jarak tempuh, meter): usia > 17 mean 700 m (setara pace 2:09/100 m) sd 150 m; usia <= 17 mean 620 m sd 130 m. Tes 400 m & 200 m / CSS (m/detik): usia > 17 mean 1,25 (setara pace 1:20/100 m) sd 0,20; usia <= 17 mean 1,10 sd 0,18. Keduanya makin tinggi makin baik. Ganti angka pada variabel NORMA_TES_RENANG bila kelak memakai tabel norma resmi.'
         },
         {
             judul: 'Rentang kategori',
