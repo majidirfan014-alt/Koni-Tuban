@@ -1050,6 +1050,7 @@
                     <label class="block text-sm font-semibold text-gray-800 mb-1">Role</label>
                     <select id="adminUserRole" onchange="onAdminUserRoleChange()" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 transition bg-white text-sm">
                         <option value="pelatih">Pelatih</option>
+                        <option value="pengurus">Pengurus KONI</option>
                         <option value="koni">KONI</option>
                         <option value="superadmin">Superadmin</option>
                     </select>
@@ -2647,22 +2648,22 @@ function navigateTo(view) {
     if (view === 'admin') {
         if (!currentUser) {
             showLoginPage();
-            showLoginError('Silakan login terlebih dahulu (akun superadmin) untuk membuka menu Cabor & Item Tes.');
+            showLoginError('Silakan login terlebih dahulu (akun Superadmin/KONI/Pengurus KONI) untuk membuka menu Cabor & Item Tes.');
             return;
         }
         if (!canManageCabor()) {
-            alert('Menu "Cabor & Item Tes" hanya tersedia untuk superadmin.');
+            alert('Menu "Cabor & Item Tes" hanya tersedia untuk akun Superadmin, KONI, dan Pengurus KONI.');
             view = isPelatih() ? 'dashboard' : 'list';
         }
     }
     if (view === 'code') {
         if (!currentUser) {
             showLoginPage();
-            showLoginError('Silakan login terlebih dahulu (akun KONI/Superadmin) untuk membuka menu Kode Akses Cabor.');
+            showLoginError('Silakan login terlebih dahulu (akun KONI/Pengurus KONI/Superadmin) untuk membuka menu Kode Akses Cabor.');
             return;
         }
         if (!canManageCabor()) {
-            alert('Menu "Kode Akses Cabor" hanya tersedia untuk akun KONI dan Superadmin.');
+            alert('Menu "Kode Akses Cabor" hanya tersedia untuk akun KONI, Pengurus KONI, dan Superadmin.');
             view = isPelatih() ? 'dashboard' : 'list';
         }
     }
@@ -4342,6 +4343,10 @@ var PELATIH_DEFAULT_HASH = '14e4d84a';
 var BUILTIN_USERS = [
     { username: 'superadmin', passwordHash: 'baad7a52', role: 'superadmin', cabor: '' },
     { username: 'koni', passwordHash: 'a3e04198', role: 'koni', cabor: '' },
+    // Akun pengurus KONI: haknya sama dengan akun KONI (Daftar Atlet, Dashboard
+    // Hasil Tes Fisik, Data Comparison, Cabor & Item Tes, Kode Akses Cabor),
+    // tetapi TIDAK mendapat menu Norma Tes - lihat canViewNorma().
+    { username: 'konituban', passwordHash: 'b0612388', role: 'pengurus', cabor: '' },
     { username: 'pelatih_pencak', passwordHash: '14e4d84a', role: 'pelatih', cabor: 'Pencak Silat' },
     { username: 'pelatih_gulat', passwordHash: '14e4d84a', role: 'pelatih', cabor: 'Gulat' },
     { username: 'pelatih_atletik', passwordHash: '14e4d84a', role: 'pelatih', cabor: 'Atletik' },
@@ -4825,6 +4830,9 @@ function showApp() {
         if (currentUser.role === 'koni') {
             nameEl.textContent = 'Admin KONI';
             roleEl.textContent = 'Administrator';
+        } else if (currentUser.role === 'pengurus') {
+            nameEl.textContent = 'Pengurus KONI';
+            roleEl.textContent = 'Pengurus KONI';
         } else if (currentUser.role === 'superadmin') {
             nameEl.textContent = currentUser.username;
             roleEl.textContent = 'Super Administrator';
@@ -4835,9 +4843,11 @@ function showApp() {
         infoEl.classList.remove('hidden');
 
         applyRoleAccess();
+        // Cabor & Item Tes dan Kode Akses Cabor: superadmin, KONI, dan Pengurus KONI.
         document.getElementById('tabAdmin').classList.toggle('hidden', !canManageCabor());
         document.getElementById('tabCode').classList.toggle('hidden', !canManageCabor());
-        document.getElementById('tabNorma').classList.toggle('hidden', !canManageCabor());
+        // Norma Tes sengaja TIDAK diberikan kepada Pengurus KONI (lihat canViewNorma).
+        document.getElementById('tabNorma').classList.toggle('hidden', !canViewNorma());
 
         if (isPelatih()) {
             document.getElementById('tabList').classList.add('hidden');
@@ -4849,7 +4859,7 @@ function showApp() {
         // Buka menu admin bila dibuka lewat URL (contoh: /#admin) setelah login.
         if (wantsAdminRoute() && canManageCabor()) navigateTo('admin');
         // Buka menu Norma Tes bila dibuka lewat URL (contoh: /#norma) setelah login.
-        if (wantsNormaRoute() && canManageCabor()) navigateTo('norma');
+        if (wantsNormaRoute() && canViewNorma()) navigateTo('norma');
     } catch (e) {
         console.error('[Auth] showApp error:', e);
     }
@@ -4876,7 +4886,7 @@ function checkAuth() {
     if (currentUser) {
         showApp();
         if (wantsAdminRoute() && !canManageCabor()) openAdminView();
-        if (wantsNormaRoute() && !canManageCabor()) openNormaView();
+        if (wantsNormaRoute() && !canViewNorma()) openNormaView();
     } else {
         document.getElementById('loginPage').classList.remove('active');
         document.getElementById('appContent').classList.remove('active');
@@ -4895,8 +4905,23 @@ function checkAuth() {
     if (wantsDaftarCaborRoute()) openDaftarCaborPage();
 }
 
-// Akses menu admin "Cabor & Item Tes": hanya superadmin (dan akun admin KONI lama).
+// Nama tampilan untuk tiap role akun.
+var ROLE_LABEL = {
+    superadmin: 'Superadmin',
+    koni: 'KONI',
+    pengurus: 'Pengurus KONI',
+    pelatih: 'Pelatih'
+};
+
+// Akses menu "Cabor & Item Tes" dan "Kode Akses Cabor": superadmin, akun KONI,
+// dan Pengurus KONI.
 function canManageCabor() {
+    return !!currentUser && (currentUser.role === 'superadmin' || currentUser.role === 'koni' || currentUser.role === 'pengurus');
+}
+
+// Akses menu "Norma Tes": hanya superadmin dan akun KONI. Pengurus KONI memang
+// sengaja TIDAK diberi menu ini, walau haknya sama dengan KONI untuk menu lain.
+function canViewNorma() {
     return !!currentUser && (currentUser.role === 'superadmin' || currentUser.role === 'koni');
 }
 
@@ -4909,11 +4934,11 @@ function wantsAdminRoute() {
 function openAdminView() {
     if (!currentUser) {
         showLoginPage();
-        showLoginError('Silakan login terlebih dahulu (akun superadmin) untuk membuka menu Cabor & Item Tes.');
+        showLoginError('Silakan login terlebih dahulu (akun Superadmin/KONI/Pengurus KONI) untuk membuka menu Cabor & Item Tes.');
         return false;
     }
     if (!canManageCabor()) {
-        alert('Menu "Cabor & Item Tes" hanya tersedia untuk superadmin.');
+        alert('Menu "Cabor & Item Tes" hanya tersedia untuk akun Superadmin, KONI, dan Pengurus KONI.');
         navigateTo(isPelatih() ? 'dashboard' : 'list');
         return false;
     }
@@ -4933,7 +4958,7 @@ function openNormaView() {
         showLoginError('Silakan login terlebih dahulu (akun KONI/Superadmin) untuk membuka menu Norma Tes.');
         return false;
     }
-    if (!canManageCabor()) {
+    if (!canViewNorma()) {
         alert('Menu "Norma Tes" hanya tersedia untuk akun KONI dan Superadmin.');
         navigateTo(isPelatih() ? 'dashboard' : 'list');
         return false;
@@ -5556,7 +5581,8 @@ function renderAdminUsers() {
     var myName = currentUser ? String(currentUser.username).toLowerCase() : '';
     box.innerHTML = users.map(function(u) {
         var roleCls = u.role === 'pelatih' ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-            : (u.role === 'koni' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+            : (u.role === 'pengurus' ? 'bg-teal-50 text-teal-700 border-teal-200'
+            : (u.role === 'koni' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200'));
         var kunci = String(u.username).toLowerCase();
         var acts = '<button type="button" onclick="editAdminUser(\'' + jsStr(u.username) + '\')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">Ubah</button>';
         if (kunci !== myName) {
@@ -5565,7 +5591,7 @@ function renderAdminUsers() {
         return '<div class="flex flex-wrap items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5">' +
             '<div class="flex flex-wrap items-center gap-2 text-sm">' +
                 '<span class="font-semibold text-gray-800">' + escHtml(u.username) + '</span>' +
-                '<span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ' + roleCls + '">' + escHtml(u.role) + '</span>' +
+                '<span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ' + roleCls + '">' + escHtml(ROLE_LABEL[u.role] || u.role) + '</span>' +
                 '<span class="text-xs text-gray-500">' + (u.cabor ? '&rarr; ' + escHtml(u.cabor) : 'tanpa cabor') + '</span>' +
             '</div>' +
             '<div class="flex items-center gap-3">' + acts + '</div>' +
@@ -6812,11 +6838,11 @@ function resetCaborCode(cabor) {
 function openCodeAccessView() {
     if (!currentUser) {
         showLoginPage();
-        showLoginError('Silakan login terlebih dahulu (akun KONI/Superadmin) untuk membuka menu Kode Akses Cabor.');
+        showLoginError('Silakan login terlebih dahulu (akun KONI/Pengurus KONI/Superadmin) untuk membuka menu Kode Akses Cabor.');
         return false;
     }
     if (!canManageCabor()) {
-        alert('Menu "Kode Akses Cabor" hanya tersedia untuk akun KONI dan Superadmin.');
+        alert('Menu "Kode Akses Cabor" hanya tersedia untuk akun KONI, Pengurus KONI, dan Superadmin.');
         navigateTo(isPelatih() ? 'dashboard' : 'list');
         return false;
     }
@@ -6828,7 +6854,7 @@ function openCodeAccessView() {
 // tombol menu yang disembunyikan.
 function codeAccessGuard() {
     if (canManageCabor()) return true;
-    setAdminMsg('codeAccessMsg', 'Hanya akun KONI dan Superadmin yang boleh mengelola kode akses cabor.', false);
+    setAdminMsg('codeAccessMsg', 'Hanya akun KONI, Pengurus KONI, dan Superadmin yang boleh mengelola kode akses cabor.', false);
     return false;
 }
 
@@ -7326,7 +7352,7 @@ function normaAccessGuard() {
         showLoginError('Silakan login terlebih dahulu (akun KONI/Superadmin) untuk membuka menu Norma Tes.');
         return false;
     }
-    if (!canManageCabor()) {
+    if (!canViewNorma()) {
         alert('Menu "Norma Tes" hanya tersedia untuk akun KONI dan Superadmin.');
         navigateTo(isPelatih() ? 'dashboard' : 'list');
         return false;
