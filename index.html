@@ -1670,8 +1670,20 @@ function itemVo2maxKhusus(cabor) {
 // tidak ikut terhapus hanya karena itemnya tidak lagi ditampilkan di form.
 function isItemVo2maxNilai(name) {
     if (isItemVo2maxStandar(name)) return true;
-    var k = itemKey(name);
-    return k === itemKey(NAMA_TES_AEROBIC_SWIM) || k === itemKey(NAMA_TES_CSS);
+    var k = kunciSimpan(name);
+    return k === kunciSimpan(NAMA_TES_AEROBIC_SWIM) || k === kunciSimpan(NAMA_TES_CSS);
+}
+
+// ==== KUNCI PENYIMPANAN AMAN (firebase tidak menerima key sembarangan) ====
+// Firebase Realtime Database MENOLAK key yang memuat ".", "#", "$", "/", "[",
+// atau "]" - SDK akan melempar error "contains an invalid key" sehingga SELURUH
+// proses set() gagal dan muncul "Gagal menyimpan ke server". Sementara itu nama
+// item tes bisa saja memuat karakter tersebut (contoh: "Critical Swim Speed /
+// CSS"). Karena itu nama tampilan tetap dibiarkan apa adanya, tetapi objek nilai
+// disimpan dengan kunci yang sudah dibersihkan lewat fungsi ini. Fungsi ini HARUS
+// dipakai secara konsisten saat menulis maupun membaca objek nilai.
+function kunciSimpan(name) {
+    return String(name == null ? '' : name).replace(/[.#$\/\[\]]/g, '-');
 }
 
 // Daftar item untuk FORM input: tes VO2max diganti tes khusus cabor itu.
@@ -1757,8 +1769,9 @@ function turunanTesRenang(name, raw, semuaNilai) {
     }
     if (li.indexOf('critical swim speed') >= 0) {
         var s = semuaNilai || {};
-        var t400 = parseFloat(s[name + SUFIX_T400]);
-        var t200 = parseFloat(s[name + SUFIX_T200]);
+        var kunciCss = kunciSimpan(name);
+        var t400 = parseFloat(s[kunciCss + SUFIX_T400]);
+        var t200 = parseFloat(s[kunciCss + SUFIX_T200]);
         if (!(t400 > 0) || !(t200 > 0) || t400 <= t200) return [];
         var css = 200 / (t400 - t200);
         var pace = (t400 - t200) / 2;
@@ -2868,23 +2881,29 @@ function populateEditForm(a) {
     buildTestFields(a.cabor);
     setTimeout(function() {
         if (a.nilai) {
-            Object.keys(a.nilai).forEach(function(k) {
-                var inp = document.querySelector('[data-test="' + k + '"]');
-                if (inp) inp.value = a.nilai[k];
+            // Isi ulang dijalankan dari daftar field yang benar-benar tampil:
+            // kunci tersimpan sudah dibersihkan (kunciSimpan) sementara atribut
+            // data-test memakai nama item apa adanya, jadi dipasangkan lewat
+            // kunciSimpan() agar nilai tetap ketemu walau nama item memuat
+            // karakter yang dilarang Firebase.
+            document.querySelectorAll('[data-test]').forEach(function(inp) {
+                var k = inp.getAttribute('data-test');
+                var v = a.nilai[kunciSimpan(k)];
+                if (v !== undefined && v !== null) inp.value = v;
                 var li = k.toLowerCase();
-                if (li.indexOf('wall sit') >= 0 && a.nilai[k] != null) {
-                    var totalDetik = parseInt(a.nilai[k]) || 0;
-                    var menitEl = document.querySelector('[data-wallsit-menit="' + k + '"]');
-                    var detikEl = document.querySelector('[data-wallsit-detik="' + k + '"]');
-                    if (menitEl) menitEl.value = Math.floor(totalDetik / 60);
-                    if (detikEl) detikEl.value = totalDetik % 60;
+                if (li.indexOf('wall sit') >= 0 && v != null) {
+                    var totalWallSit = parseInt(v) || 0;
+                    var menitWallSit = document.querySelector('[data-wallsit-menit="' + k + '"]');
+                    var detikWallSit = document.querySelector('[data-wallsit-detik="' + k + '"]');
+                    if (menitWallSit) menitWallSit.value = Math.floor(totalWallSit / 60);
+                    if (detikWallSit) detikWallSit.value = totalWallSit % 60;
                 }
-                if (li.indexOf('stork stand') >= 0 && a.nilai[k] != null) {
-                    var totalDetik = parseInt(a.nilai[k]) || 0;
-                    var menitEl = document.querySelector('[data-storkstand-menit="' + k + '"]');
-                    var detikEl = document.querySelector('[data-storkstand-detik="' + k + '"]');
-                    if (menitEl) menitEl.value = Math.floor(totalDetik / 60);
-                    if (detikEl) detikEl.value = totalDetik % 60;
+                if (li.indexOf('stork stand') >= 0 && v != null) {
+                    var totalStork = parseInt(v) || 0;
+                    var menitStork = document.querySelector('[data-storkstand-menit="' + k + '"]');
+                    var detikStork = document.querySelector('[data-storkstand-detik="' + k + '"]');
+                    if (menitStork) menitStork.value = Math.floor(totalStork / 60);
+                    if (detikStork) detikStork.value = totalStork % 60;
                 }
             });
             // Input pendukung tes CSS (T400 & T200) diisi ulang dari nilai
@@ -3649,15 +3668,18 @@ function computeEvaluation(a) {
     evalItems.forEach(function(name) {
         if (name === '% Performance' || name === 'Tinggi Badan' || name === 'Berat Badan' || name === 'IMT' || name === 'RAST Fatigue Index') return;
         var wajib = itemKelamin(name);
+        // Nilai disimpan dengan kunci aman (lihat kunciSimpan): nama item bisa
+        // memuat karakter yang dilarang Firebase sehingga tidak bisa jadi key.
+        var kunciNilai = kunciSimpan(name);
         if (wajib && kelamin !== wajib) {
-            var adaNilai = a.nilai[name] !== undefined && a.nilai[name] !== null && a.nilai[name] !== '';
+            var adaNilai = a.nilai[kunciNilai] !== undefined && a.nilai[kunciNilai] !== null && a.nilai[kunciNilai] !== '';
             if (adaNilai) {
                 if (!kelamin) catatanKelamin.push(name);
-                else itemTidakSesuai.push({ name: name, raw: a.nilai[name], khusus: wajib });
+                else itemTidakSesuai.push({ name: name, raw: a.nilai[kunciNilai], khusus: wajib });
             }
             return;
         }
-        var raw = parseFloat(a.nilai[name]);
+        var raw = parseFloat(a.nilai[kunciNilai]);
         if (isNaN(raw)) return;
         // Nilai negatif = input tidak valid (bukan hasil tes) dan tidak dihitung,
         // kecuali Sit & Reach yang memang berskala terarah (bisa minus).
@@ -4166,13 +4188,18 @@ function saveAtlet() {
     var nilai = {};
     document.querySelectorAll('[data-test]').forEach(function(inp) {
         var v = parseFloat(inp.value);
-        if (!isNaN(v)) nilai[inp.getAttribute('data-test')] = v;
+        // Kunci disimpan lewat kunciSimpan: Firebase menolak key yang memuat
+        // ".", "#", "$", "/", "[" atau "]", dan penolakan itu membatalkan
+        // SELURUH proses simpan (bukan hanya item yang bersangkutan).
+        if (!isNaN(v)) nilai[kunciSimpan(inp.getAttribute('data-test'))] = v;
     });
     // Hasil tes pada item berbasis jenis kelamin yang tidak ditampilkan form
     // (karena tidak sesuai kelamin atlet) TIDAK boleh hilang saat disimpan:
     // nilai lama tetap ikut tersimpan, hanya tidak dihitung lagi.
     var ditampilkan = {};
-    document.querySelectorAll('[data-test]').forEach(function(inp) { ditampilkan[inp.getAttribute('data-test')] = true; });
+    document.querySelectorAll('[data-test]').forEach(function(inp) {
+        ditampilkan[kunciSimpan(inp.getAttribute('data-test'))] = true;
+    });
     if (editingId) {
         var asli = dashboardAthletes.find(function(x) { return x.id === editingId; });
         if (asli && asli.nilai) {
@@ -4446,7 +4473,7 @@ function populateComparisonFilters() {
 function vo2maxJenisDipakai(a) {
     var n = (a && a.nilai) || {};
     function ada(nm) {
-        var v = n[nm];
+        var v = n[kunciSimpan(nm)];
         return v !== undefined && v !== null && v !== '' && !isNaN(parseFloat(v));
     }
     if (ada(NAMA_TES_AEROBIC_SWIM)) return NAMA_TES_AEROBIC_SWIM;
